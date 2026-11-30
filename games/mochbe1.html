@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOCHBE 1 — Version 3.0</title>
+<style>
+:root{--panel:rgba(7,14,11,.86);--line:#8ebc72;--green:#a8d98a;--gold:#f3c54c}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090e0c;color:#fff;font-family:Arial,Helvetica,sans-serif}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 4px #000;display:none}
+#cinematicCaption{position:fixed;z-index:8;left:50%;bottom:5.5%;transform:translateX(-50%);width:min(900px,88vw);padding:15px 22px;border-radius:12px;background:linear-gradient(90deg,rgba(5,8,6,.15),rgba(5,8,6,.88),rgba(5,8,6,.15));color:#fff;text-align:center;font-size:clamp(17px,2.2vw,25px);font-weight:700;line-height:1.45;text-shadow:0 2px 7px #000;opacity:0;transition:opacity .3s;pointer-events:none}
+#cinematicTitle{position:fixed;z-index:8;top:7%;left:50%;transform:translateX(-50%);color:#ffb46d;font-weight:900;letter-spacing:5px;font-size:clamp(12px,2vw,18px);text-shadow:0 2px 8px #000;opacity:0;pointer-events:none}
+#cinematicFade{position:fixed;z-index:9;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s}
+.panel{background:var(--panel);border:1px solid rgba(166,208,142,.65);border-radius:11px;box-shadow:0 8px 30px #0005;backdrop-filter:blur(7px)}
+#mission{position:absolute;top:16px;left:16px;padding:12px 15px;max-width:min(370px,55vw);font-weight:800;line-height:1.35}
+#mission small{display:block;color:#c9d8c0;font-size:12px;letter-spacing:1.4px;margin-bottom:4px}
+#help{position:absolute;right:16px;top:16px;padding:11px 14px;line-height:1.65;font-size:13px;color:#e8eee4}
+#help b{color:var(--green)}
+#nav{position:absolute;top:102px;left:50%;transform:translateX(-50%);padding:7px 12px;min-width:150px;text-align:center;font-weight:800;color:#d6efc3}
+#navArrow{display:inline-block;color:var(--gold);font-size:22px;vertical-align:middle;margin-right:8px;transition:transform .12s}
+#tip{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);padding:12px 19px;max-width:min(760px,88vw);text-align:center;font-size:16px;line-height:1.4}
+#actionPrompt{position:absolute;display:none;left:50%;bottom:86px;transform:translateX(-50%);padding:10px 18px;border-radius:10px;background:rgba(7,14,11,.94);border:1px solid #f3c54c;color:#fff1bd;font-weight:900;font-size:15px;letter-spacing:.5px;white-space:nowrap;box-shadow:0 6px 24px #0008}
+#status{position:absolute;bottom:17px;left:16px;padding:9px 12px;font-size:13px;min-width:180px}
+#hearts{color:#ff8064;letter-spacing:3px;font-size:17px}
+#bossWrap{position:absolute;top:145px;left:50%;transform:translateX(-50%);width:min(470px,70vw);display:none;text-align:center}
+#bossTitle{font-weight:900;letter-spacing:3px;color:#ffb18d;font-size:13px;margin-bottom:6px}
+#bossbar{height:14px;border:1px solid #f1b48c;border-radius:20px;background:#341612;overflow:hidden}
+#bossfill{height:100%;width:100%;background:linear-gradient(90deg,#f18a23,#cb2115);transition:width .18s}
+#story,#ending{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;background:radial-gradient(ellipse at center,#16231beF,#050806f7)}
+#ending{display:none;background:#020302;flex-direction:column}
+#storyBox{max-width:900px;width:100%}#logo{font-size:clamp(42px,8vw,86px);letter-spacing:clamp(5px,1.3vw,14px);color:#b6e197;margin:0 0 13px;text-shadow:0 0 28px #69ad4a70}
+#storyLabel{color:#f3bd64;letter-spacing:4px;font-size:12px;font-weight:bold;margin-bottom:20px}
+#storyText{font-size:clamp(18px,2.3vw,26px);line-height:1.55;color:#f1f0e8;min-height:130px;max-width:800px;margin:0 auto 24px}
+button{pointer-events:auto;border:1px solid #b3d895;border-radius:9px;background:linear-gradient(#9bc978,#608b47);color:#10180e;font-size:17px;font-weight:900;padding:13px 32px;cursor:pointer;box-shadow:0 5px 20px #0007;letter-spacing:1px}button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+#ending h1{font-size:clamp(48px,10vw,100px);letter-spacing:12px;color:#c8edab;margin:0 0 12px}#ending p{font-size:20px;color:#eee;margin:0 0 30px}
+@media(max-width:700px){#mission{top:8px;left:8px;padding:9px;max-width:54vw;font-size:12px}#help{top:8px;right:8px;padding:8px;font-size:11px}#nav{top:120px}#tip{bottom:12px;font-size:13px}#status{bottom:12px;left:8px;font-size:11px}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div id="mission" class="panel"><small>ТЕКУЩАЯ МИССИЯ</small><span id="missionText">Начать приключение</span></div>
+ <div id="help" class="panel"><b>W</b> — вперёд<br><b>S</b> — назад<br><b>A</b> — влево<br><b>D</b> — вправо<br><b>SHIFT</b> — красться<br><b>SPACE</b> — прыжок / уклонение<br><b>ENTER</b> — действие / удар<br><b>Y</b> — достать / убрать меч<br><b>МЫШЬ</b> — вращать камеру (кликни по игре)</div>
+ <div id="nav" class="panel"><span id="navArrow">➤</span><span id="navText">Цель впереди</span></div>
+ <div id="tip" class="panel">Найди лопату в камере.</div>
+ <div id="actionPrompt">ENTER — ДЕЙСТВИЕ</div>
+ <div id="status" class="panel">Инвентарь: <span id="inventory">пусто</span><br><span id="hearts">♥ ♥ ♥</span> <span id="fightCount"></span></div>
+ <div id="bossWrap"><div id="bossTitle">ОГНЕННЫЙ КОРОЛЬ · <span id="bossCount">67</span> УДАРОВ ОСТАЛОСЬ</div><div id="bossbar"><div id="bossfill"></div></div></div>
+</div>
+<div id="story"><div id="storyBox"><h1 id="logo">MOCHBE 1</h1><div id="storyLabel">КИНЕМАТОГРАФИЧЕСКОЕ ВСТУПЛЕНИЕ</div><p id="storyText">Королевство Огня. Город, где сила жителей зависит от цвета пламени. Посмотри, как началась история мохового путника…</p><button id="next">СМОТРЕТЬ ВСТУПЛЕНИЕ</button></div></div>
+<div id="cinematicTitle">КОРОЛЕВСТВО ОГНЯ</div><div id="cinematicCaption"></div><div id="cinematicFade"></div>
+<div id="ending"><h1>КОНЕЦ</h1><p>Лес снова ожил. Легенда о MOCHBE только начинается…</p><button id="again">ИГРАТЬ ЗАНОВО</button></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+// ---------- СЦЕНА И СВЕТ ----------
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x14221b);scene.fog=new THREE.Fog(0x14221b,28,92);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc8e4cf,0x36271b,2.0));
+const sun=new THREE.DirectionalLight(0xffe0b2,2.15);sun.position.set(-13,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+const clock=new THREE.Clock();
+let cameraYaw=0,cameraPitch=.27,cameraDistance=7.8,mouseDragging=false,lastMouseX=0,lastMouseY=0;
+const cameraRaycaster=new THREE.Raycaster();
+const M={moss:new THREE.MeshStandardMaterial({color:0x527d43,roughness:.96}),moss2:new THREE.MeshStandardMaterial({color:0x345d34,roughness:1}),leaf:new THREE.MeshStandardMaterial({color:0x83a94c,roughness:1}),wood:new THREE.MeshStandardMaterial({color:0x8a5a38,roughness:1}),wood2:new THREE.MeshStandardMaterial({color:0x563b2b,roughness:1}),stone:new THREE.MeshStandardMaterial({color:0x4d5550,roughness:1}),dark:new THREE.MeshStandardMaterial({color:0x18201c,roughness:1}),fire:new THREE.MeshStandardMaterial({color:0xe94d1c,roughness:.65,emissive:0x571207,emissiveIntensity:.35}),fire2:new THREE.MeshStandardMaterial({color:0xff8b25,roughness:.7,emissive:0x9c2806,emissiveIntensity:.55}),red:new THREE.MeshStandardMaterial({color:0xa81512,roughness:.55,emissive:0x380500,emissiveIntensity:.3}),gold:new THREE.MeshStandardMaterial({color:0xe9bb36,metalness:.62,roughness:.3,emissive:0x4e3100,emissiveIntensity:.15}),blueMagic:new THREE.MeshStandardMaterial({color:0x49caff,emissive:0x087bd9,emissiveIntensity:2.2,roughness:.18,metalness:.15}),iron:new THREE.MeshStandardMaterial({color:0x292e30,metalness:.65,roughness:.5}),rope:new THREE.MeshStandardMaterial({color:0xd2b77b,roughness:1}),white:new THREE.MeshStandardMaterial({color:0xf5e9cf}),eye:new THREE.MeshStandardMaterial({color:0x171711}),glow:new THREE.MeshBasicMaterial({color:0xff8b35})};
+const boxGeo=new THREE.BoxGeometry(1,1,1);
+function box(parent,pos,size,material){const o=new THREE.Mesh(boxGeo,material);o.position.set(...pos);o.scale.set(...size);o.castShadow=true;o.receiveShadow=true;parent.add(o);if(parent===world&&typeof stageObjects!=='undefined')stageObjects.push(o);return o}
+function ball(parent,pos,r,material){const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),material);o.position.set(...pos);o.castShadow=true;parent.add(o);if(parent===world&&typeof stageObjects!=='undefined')stageObjects.push(o);return o}
+function cylinder(parent,pos,r1,r2,h,material,segments=10){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);o.position.set(...pos);o.castShadow=true;parent.add(o);if(parent===world&&typeof stageObjects!=='undefined')stageObjects.push(o);return o}
+const world=new THREE.Group();scene.add(world);
+function put(o){world.add(o);if(typeof stageObjects!=='undefined')stageObjects.push(o);return o}
+function ground(color=0x354834,w=90,d=90){return put(box(world,[0,-.32,0],[w,.6,d],new THREE.MeshStandardMaterial({color,roughness:1})))}
+function flame(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);put(g);cylinder(g,[0,.35,0],.15*scale,.28*scale,.7*scale,M.wood);const f=ball(g,[0,1.0*scale,0],.38*scale,M.fire2);f.scale.y=1.55;const core=ball(g,[0,.9*scale,.03],.2*scale,M.glow);core.scale.y=1.5;const light=new THREE.PointLight(0xff6421,1.4*scale,9*scale);light.position.set(0,1.3*scale,0);g.add(light);return g}
+function tree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);put(g);cylinder(g,[0,1.6*scale,0],.25*scale,.38*scale,3.2*scale,M.wood);for(let i=0;i<3;i++){const leaf=ball(g,[(i-1)*.5*scale,3.0*scale+i*.3*scale,0],1.1*scale,M.moss2);leaf.scale.set(1.1,.85,1)}return g}
+function makeHumanoid(kind='moss',scale=1){
+ const root=new THREE.Group();root.scale.setScalar(scale);const rig={root,kind,parts:{}};
+ let body=kind==='moss'?M.moss:kind==='wood'?M.wood:kind==='king'?M.red:M.fire;
+ let limb=kind==='moss'?M.moss2:kind==='wood'?M.wood2:kind==='king'?M.red:M.fire2;
+ // Classic blocky, Roblox-inspired R6 proportions: square head, torso and hinged cuboid limbs.
+ rig.torso=new THREE.Group();rig.torso.position.y=1.33;rig.torso.rotation.y=Math.PI;root.add(rig.torso);
+ box(rig.torso,[0,0,0],[.82,.92,.43],body);
+ if(kind==='king'){box(rig.torso,[0,.1,.235],[.9,.52,.08],M.iron);box(rig.torso,[0,-.28,.24],[.62,.09,.08],M.gold);box(rig.torso,[-.45,.2,0],[.25,.28,.55],M.gold);box(rig.torso,[.45,.2,0],[.25,.28,.55],M.gold)}
+ if(kind==='wood'){for(let y of [-.25,0,.24])box(rig.torso,[0,y,.23],[.7,.045,.025],M.wood2)}
+ if(kind==='moss'){for(let i=0;i<5;i++){const leaf=box(rig.torso,[(Math.random()-.5)*.58,.12+Math.random()*.36,.25],[.12,.16,.055],M.leaf);leaf.rotation.z=(Math.random()-.5)*.9}ball(rig.torso,[-.25,-.23,.25],.12,M.moss2);}
+ rig.head=new THREE.Group();rig.head.position.set(0,2.08,0);rig.head.rotation.y=Math.PI;root.add(rig.head);
+ box(rig.head,[0,0,0],[.68,.68,.66],kind==='moss'?M.moss:kind==='wood'?M.wood:kind==='king'?M.red:M.fire2);
+ // Faces make the figures expressive without losing the blocky style.
+ box(rig.head,[-.16,.04,.335],[.075,.085,.025],M.eye);box(rig.head,[.16,.04,.335],[.075,.085,.025],M.eye);box(rig.head,[0,-.15,.34],[.18,.035,.025],kind==='fire'||kind==='king'?M.red:M.wood2);
+ if(kind==='moss'){ball(rig.head,[-.22,.32,.03],.16,M.moss2);ball(rig.head,[.18,.32,-.1],.14,M.leaf);box(rig.head,[0,.39,0],[.48,.09,.42],M.moss2)}
+ if(kind==='king'){
+  box(rig.head,[0,.42,0],[.76,.12,.72],M.gold);for(let i=-1;i<=1;i++)box(rig.head,[i*.25,.62,0],[.12,.34,.12],M.gold);ball(rig.head,[0,.84,0],.12,M.fire2);
+ }
+ if(kind==='guard'){box(rig.head,[0,.36,0],[.78,.12,.72],M.iron);box(rig.head,[0,.06,.365],[.44,.1,.035],M.gold);}
+ rig.leftArm=new THREE.Group();rig.leftArm.position.set(-.53,1.7,0);root.add(rig.leftArm);box(rig.leftArm,[0,-.43,0],[.3,.86,.34],limb);box(rig.leftArm,[0,-.86,.02],[.31,.18,.34],body);
+ rig.rightArm=new THREE.Group();rig.rightArm.position.set(.53,1.7,0);root.add(rig.rightArm);box(rig.rightArm,[0,-.43,0],[.3,.86,.34],limb);box(rig.rightArm,[0,-.86,.02],[.31,.18,.34],body);
+ rig.leftLeg=new THREE.Group();rig.leftLeg.position.set(-.22,.88,0);root.add(rig.leftLeg);box(rig.leftLeg,[0,-.4,0],[.34,.8,.38],kind==='moss'?M.dark:kind==='wood'?M.wood2:M.iron);box(rig.leftLeg,[0,-.82,.08],[.38,.16,.52],kind==='moss'?M.dark:limb);
+ rig.rightLeg=new THREE.Group();rig.rightLeg.position.set(.22,.88,0);root.add(rig.rightLeg);box(rig.rightLeg,[0,-.4,0],[.34,.8,.38],kind==='moss'?M.dark:kind==='wood'?M.wood2:M.iron);box(rig.rightLeg,[0,-.82,.08],[.38,.16,.52],kind==='moss'?M.dark:limb);
+ rig.weapon=new THREE.Group();rig.weapon.position.set(.03,-.84,.13);rig.rightArm.add(rig.weapon);rig.weapon.visible=false;
+ // The weapon is made only on the reward sequence; it does not exist in the player's rig beforehand.
+ rig.hitFlash=0;rig.attackTime=0;rig.walkTime=0;rig.jumpY=0;return rig;
+}
+function makeGoldenSword(parent){const s=new THREE.Group();box(s,[0,-.56,0],[.12,1.05,.09],M.gold);box(s,[0,-.04,0],[.5,.11,.16],M.wood2);box(s,[0,.16,0],[.14,.28,.14],M.gold);box(s,[0,-1.08,0],[.08,.12,.1],M.gold);const trail=new THREE.Mesh(new THREE.TorusGeometry(.66,.025,6,24,Math.PI*1.15),new THREE.MeshBasicMaterial({color:0xffe49b,transparent:true,opacity:.58,depthWrite:false}));trail.position.set(.04,-.57,.1);trail.rotation.set(0,.05,-.65);trail.visible=false;s.add(trail);s.userData.trail=trail;parent.add(s);return s}
+const player=makeHumanoid('moss');scene.add(player.root);let swordOwned=false,swordDrawn=false;let shovelOwned=false,knifeOwned=false;
+function updateInventory(){document.querySelector('#inventory').textContent=(shovelOwned?'лопата ':'')+(knifeOwned?'нож ':'')+(swordOwned?(swordDrawn?'золотой меч (в руке)':'золотой меч (Y — достать)'):'')||'пусто';}
+function setTip(t){document.querySelector('#tip').textContent=t}
+function setMission(t,tips){document.querySelector('#missionText').textContent=t;if(tips)setTip(tips)}
+function say(lines,done){gamePaused=true;const panel=document.querySelector('#story'),text=document.querySelector('#storyText'),button=document.querySelector('#next'),label=document.querySelector('#storyLabel');panel.style.display='flex';label.textContent='MOCHBE 1 · СЮЖЕТ';let i=0;text.textContent=lines[0];button.textContent='ДАЛЬШЕ';button.onclick=()=>{i++;if(i<lines.length)text.textContent=lines[i];else{panel.style.display='none';gamePaused=false;done?.()}}}
+const intro=['В мире, где города построены из огня, живут огненные люди. Их тела пылают оранжевым и красным.','Здесь действует древнее правило: чем краснее огненный человек, тем больше его сила.','Самый сильный из всех — огромный огненный король. Он носит тяжёлые доспехи и золотую корону.','Я — обычный моховой человек из далёкой Моховой деревни. Однажды я путешествовал по лесу и случайно наткнулся на огненный город.','Когда я вошёл в город, стражники заметили чужака, схватили меня и бросили в тюремную клетку.','Теперь мне предстоит выбраться, спасти пленённого деревянного жителя и встретиться с самим королём.'];
+// ---------- УРОВНИ ----------
+let endingSequence=null;
+let stage=0,sub=0,stageObjects=[],solidRects=[],treeObstacles=[],guards=[],introGuards=[],introPeople=[],introKing=null,introTime=0,introActive=false,gameStarted=false,gamePaused=false,target={x:2,z:1},targetLabel='Найди лопату',digCount=0,digTiles=[],knifeMesh=null,shovelObject=null,shovelTool=null,prisoner=null,king=null,bossHits=0,bossCycle=0,bossRest=false,bossHitCooldown=0,bossShotCooldown=0,lastBossStrike=-1,bossCycleId=-1,magicProjectiles=[],captureSequence=null,attackCooldown=0,playerHealth=3,invulnerable=0,jumpVelocity=0,onGround=true,keys={},jumpPressed=false,attackPressed=false,actionPressed=false,wasMoving=false,walkClock=0,notification='',cityAlert=0;
+const ui={mission:document.querySelector('#missionText'),tip:document.querySelector('#tip'),actionPrompt:document.querySelector('#actionPrompt'),nav:document.querySelector('#nav'),navArrow:document.querySelector('#navArrow'),navText:document.querySelector('#navText'),inventory:document.querySelector('#inventory'),hearts:document.querySelector('#hearts'),fight:document.querySelector('#fightCount'),bossWrap:document.querySelector('#bossWrap'),bossFill:document.querySelector('#bossfill'),bossCount:document.querySelector('#bossCount')};
+function clearLevel(){for(const o of stageObjects)if(o.parent)o.parent.remove(o);stageObjects=[];solidRects=[];treeObstacles=[];for(const g of guards)scene.remove(g.rig.root);guards=[];for(const r of [...introPeople,...introGuards])scene.remove(r.root);introPeople=[];introGuards=[];if(introKing){scene.remove(introKing.root);introKing=null}if(prisoner){scene.remove(prisoner.rig.root);prisoner=null}if(king){scene.remove(king.root);king=null}for(const p of magicProjectiles)scene.remove(p.mesh);magicProjectiles=[];knifeMesh=null;shovelObject=null;digTiles=[]}
+function addLevel(o){stageObjects.push(o);world.add(o);return o}
+function addTree(x,z,s=1){const g=new THREE.Group();world.add(g);g.position.set(x,0,z);stageObjects.push(g);treeObstacles.push({x,z,r:.42*s});cylinder(g,[0,1.5*s,0],.22*s,.34*s,3*s,M.wood);for(let i=0;i<3;i++){const l=ball(g,[(i-1)*.4*s,3*s+i*.3*s,0],.95*s,M.moss2);l.scale.y=.9}}
+function addFireTorch(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);stageObjects.push(g);world.add(g);cylinder(g,[0,.7*s,0],.12*s,.2*s,1.4*s,M.wood2);let f=ball(g,[0,1.55*s,0],.35*s,M.fire2);f.scale.y=1.5;ball(g,[0,1.43*s,.03],.19*s,M.glow);let l=new THREE.PointLight(0xff671d,1.6*s,8*s);l.position.set(0,1.6*s,0);g.add(l)}
+function addGuard(x,z,hp=2){const rig=makeHumanoid('guard');rig.root.position.set(x,0,z);scene.add(rig.root);const guard={rig,hp,maxHp:hp,alive:true,fade:0,baseX:x,baseZ:z,kind:'guard',attackCooldown:.35+Math.random()*.45,damageTimer:0};guards.push(guard);return guard}
+function addTent(x,z){const g=new THREE.Group();g.position.set(x,0,z);addLevel(g);box(g,[0,.85,0],[3.6,1.7,2.5],M.wood2).rotation.x=-.05;const roof=box(g,[0,1.8,0],[4,.25,2.9],M.wood);roof.rotation.z=.18;roof.rotation.x=.08;box(g,[0,.9,1.28],[1.2,1.8,.08],M.dark)}
+function groundFloor(c,w=48,d=48){box(world,[0,-.35,0],[w,.6,d],new THREE.MeshStandardMaterial({color:c,roughness:1}))}
+function addPrisonCityView(){
+ // A lit fire-city skyline stands directly beyond the cell bars, visible from inside.
+ const road=new THREE.MeshStandardMaterial({color:0x51402f,roughness:1});
+ box(world,[0,-.015,-31],[11,.08,54],road);
+ const buildings=[
+  [-12,-17,6,7,8,M.fire],[-3.5,-20,5,8,11,M.red],[5,-19,6,7,9,M.fire],
+  [13,-23,6,9,12,M.red],[-13,-33,7,8,13,M.red],[-4.5,-34,7,8,15,M.fire],
+  [5,-36,7,8,12,M.red],[14,-40,7,9,15,M.fire],[-1,-48,11,9,19,M.red]
+ ];
+ for(const [x,z,w,d,h,color] of buildings){
+  box(world,[x,h/2,z],[w,h,d],color);
+  box(world,[x,h+.12,z],[w+.5,.25,d+.5],M.iron);
+  // Front-facing glowing windows, oriented toward the prison gate.
+  for(let y=1.5;y<h-1;y+=2.3){
+   for(let wx=-1;wx<=1;wx++){
+    const px=x+wx*Math.min(1.45,w*.25);
+    box(world,[px,y,z+d/2+.055],[.62,.78,.09],M.fire2);
+   }
+  }
+  const flame=ball(world,[x,h+.75,z],.48,M.fire2);flame.scale.y=1.45;
+  const glow=new THREE.PointLight(0xff6422,1.15,13);glow.position.set(x,h+.9,z);world.add(glow);stageObjects.push(glow);
+ }
+ for(const x of [-5,5])for(const z of [-12,-24,-36]){
+  const post=new THREE.Group();post.position.set(x,.05,z);addLevel(post);
+  cylinder(post,[0,.65,0],.09,.12,1.3,M.wood2);
+  const f=ball(post,[0,1.45,0],.24,M.fire2);f.scale.y=1.5;
+  const l=new THREE.PointLight(0xff7025,1.4,9);l.position.y=1.4;post.add(l);
+ }
+ // A distant palace silhouette anchors the view through the gate.
+ box(world,[0,8,-57],[16,16,9],M.red);
+ box(world,[0,16.2,-57],[18,.5,11],M.gold);
+ for(let x of [-5,0,5])box(world,[x,18.2,-57],[.6,4,.6],M.gold);
+}
+function addSolidRect(x,z,w,d){solidRects.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});}
+function registerStageCollisions(n){
+ solidRects=[];
+ if(n===0){
+  // Stone cell perimeter, including the barred gate: no walking through prison walls.
+  addSolidRect(-8.7,0,.75,18);addSolidRect(8.7,0,.75,18);addSolidRect(0,9,18,.75);addSolidRect(0,-4.7,13,.38);
+  // Close the two side gaps beside the gate; the bars must span the full cell front.
+  addSolidRect(-7.55,-4.7,2.3,.7);addSolidRect(7.55,-4.7,2.3,.7);
+  addSolidRect(-5,3,3.2,2.2);addSolidRect(5,4,.8,.8);
+ }
+ if(n===1){addSolidRect(-7,0,.5,42);addSolidRect(7,0,.5,42);addSolidRect(0,21,14,.5);}
+ if(n===2){addSolidRect(-30,0,1,60);addSolidRect(30,0,1,60);addSolidRect(0,30,60,1);addSolidRect(0,-30,60,1);for(let x=-24;x<=24;x+=8)addSolidRect(x,-14,2,1.5);for(let i=0;i<9;i++)addSolidRect(-22+i*5.5,5,1.2,1.2);}
+ if(n===3){addSolidRect(-6.2,0,.55,48);addSolidRect(6.2,0,.55,48);addSolidRect(0,23,13,.5);}
+ if(n===4||n===5||n===6){addSolidRect(-27,0,1,58);addSolidRect(27,0,1,58);addSolidRect(0,28,54,1);addSolidRect(0,-28,54,1);for(const t of treeObstacles)addSolidRect(t.x,t.z,t.r*2,t.r*2);}
+ if(n===7){addSolidRect(-27,0,1,54);addSolidRect(27,0,1,54);addSolidRect(0,27,54,1);addSolidRect(0,-27,54,1);}
+}
+function blockedAt(x,z){const radiusX=.34,radiusZ=.27;return solidRects.some(r=>x+radiusX>r.minX&&x-radiusX<r.maxX&&z+radiusZ>r.minZ&&z-radiusZ<r.maxZ)}
+function moveWithCollision(dx,dz){const p=player.root.position,ox=p.x,oz=p.z;const nx=p.x+dx;if(!blockedAt(nx,p.z))p.x=nx;const nz=p.z+dz;if(!blockedAt(p.x,nz))p.z=nz;return Math.hypot(p.x-ox,p.z-oz)>.0005;}
+function dampAngle(current,target,lambda,dt){const delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));return current+delta*(1-Math.exp(-lambda*dt));}
+function buildStage(n){clearLevel();stage=n;sub=0;cityAlert=0;bossCycle=0;bossRest=false;bossShotCooldown=0;lastBossStrike=-1;bossCycleId=-1;ui.actionPrompt.style.display='none';cameraYaw=0;cameraPitch=.27;player.root.position.set(0,0,0);player.root.rotation.set(0,0,0);player.jumpY=0;playerHealth=3;updateHearts();ui.bossWrap.style.display='none';ui.fight.textContent='';
+ if(n===0){
+  scene.background.set(0x55331f);scene.fog.color.set(0x6a3c22);scene.fog.near=38;scene.fog.far=118;
+  groundFloor(0x302f29,90,110);addPrisonCityView();
+  // Prison room: stone side/rear walls, but an open view through the barred front gate.
+  box(world,[-8.7,1.7,0],[.7,3.6,18],M.stone);box(world,[8.7,1.7,0],[.7,3.6,18],M.stone);box(world,[0,1.7,9],[18,3.6,.7],M.stone);
+  // Thick iron gate; the fire kingdom remains visible between the bars.
+  box(world,[0,3.1,-4.7],[17.4,.2,.22],M.iron);box(world,[-6.4,1.55,-4.7],[.25,3.1,.3],M.iron);box(world,[6.4,1.55,-4.7],[.25,3.1,.3],M.iron);
+  for(let x=-6;x<=6;x+=.75)box(world,[x,1.55,-4.7],[.105,3.05,.12],M.iron);
+  // Solid masonry returns fill the former walk-through gaps at both ends of the gate.
+  box(world,[-7.55,1.7,-4.7],[2.3,3.4,.7],M.stone);box(world,[7.55,1.7,-4.7],[2.3,3.4,.7],M.stone);
+  box(world,[0,.15,-4.7],[17.4,.18,.3],M.iron);
+  // Bed, straw, bucket, wall chains and guards patrolling just outside the cell.
+  box(world,[-5,.45,3],[3.2,.45,2.2],M.wood2);for(let i=0;i<12;i++)box(world,[-6.3+(i%6)*.48,.72,2.2+Math.floor(i/6)*.9],[.42,.16,.25],M.rope);
+  cylinder(world,[5,.35,4],.35,.42,.7,M.iron,12);box(world,[5,.76,4],[.72,.12,.72],M.wood2);
+  for(let x of [-2.7,2.7]){const g=makeHumanoid('guard');g.root.position.set(x,0,-8.5);g.root.rotation.y=Math.PI;scene.add(g.root);guards.push({rig:g,hp:99,alive:true,kind:'cellguard'})}
+  for(let x of [-7.6,7.6]){const torch=new THREE.Group();torch.position.set(Math.sign(x)*8.1,1.1,-2.8);addLevel(torch);cylinder(torch,[0,0,0],.12,.16,.7,M.wood2);const f=ball(torch,[0,.55,0],.28,M.fire2);f.scale.y=1.5;const glow=new THREE.PointLight(0xff6a22,1.3,7);glow.position.set(0,.7,0);torch.add(glow)}
+  for(let i=0;i<6;i++){const tile=box(world,[-3.2+(i%3)*.8,.075,-1.9+Math.floor(i/3)*.8],[.72,.16,.72],M.wood2);digTiles.push(tile)}box(world,[-2.4,-.13,-1.5],[1.75,.12,1.5],M.dark).visible=false;
+  player.root.position.set(0,0,1.2);player.root.rotation.y=0;
+  shovelObject=new THREE.Group();shovelObject.position.set(5.8,.25,-2.2);addLevel(shovelObject);box(shovelObject,[0,.25,0],[.12,.85,.12],M.wood);box(shovelObject,[0,.75,0],[.55,.16,.13],M.iron);box(shovelObject,[0,.65,0],[.13,.3,.13],M.iron);
+  target={x:5.8,z:-2.2};targetLabel='Найди лопату';setMission('Найти лопату','Ты в настоящей камере. Найди лопату у правой стены и нажми ENTER.');
+ }
+ if(n===1){if(shovelTool)shovelTool.visible=false;scene.background.set(0x18271d);scene.fog.color.set(0x18271d);groundFloor(0x44392e,15,42);for(let x of [-7,7])box(world,[x,2,0],[.45,4,42],M.stone);box(world,[0,2,-21],[14,4,.4],M.stone);box(world,[0,2,21],[14,4,.4],M.stone);for(let z=-18;z<=18;z+=5){box(world,[-6.72,1.4,z],[.2,2.8,.2],M.wood);box(world,[6.72,1.4,z],[.2,2.8,.2],M.wood)}player.root.position.set(0,0,16);target={x:0,z:-18};targetLabel='Найди выход из туннеля';setMission('Прокопать туннель','Туннель готов! Иди вперёд по проходу к выходу.');}
+ if(n===2){scene.background.set(0x281b16);scene.fog.color.set(0x281b16);groundFloor(0x493a2b,60,60);for(let x=-24;x<=24;x+=8){addFireTorch(x,-8,.9);box(world,[x,1,-14],[2,2,1.5],M.fire)}for(let i=0;i<9;i++){const x=-22+i*5.5;box(world,[x,1.3,5],[1.2,2.6,1.2],M.wood2);ball(world,[x,2.9,5],.9,M.fire2)}for(let [x,z] of [[-8,-2],[0,-10],[8,-2],[-15,-15],[15,-15]])addGuard(x,z,99);const hatch=cylinder(world,[0,-.02,-23],1.5,1.5,.18,M.iron,24);hatch.rotation.x=Math.PI/2;box(world,[0,.1,-23],[2.3,.14,2.3],M.dark);player.root.position.set(0,0,15);target={x:0,z:-23};targetLabel='Найди люк канализации';setMission('Пробраться к канализации','Зажми SHIFT, чтобы красться мимо огненных стражников. Доберись до люка.');}
+ if(n===3){scene.background.set(0x101a1b);scene.fog.color.set(0x101a1b);groundFloor(0x323b38,13,48);for(let z=-23;z<=23;z+=4){box(world,[-6.2,2,z],[.5,4,4],M.stone);box(world,[6.2,2,z],[.5,4,4],M.stone)}box(world,[0,4,-3],[12,.5,48],M.stone);for(let z=-20;z<=20;z+=8)addFireTorch(-4.5,z,.45);player.root.position.set(0,0,17);target={x:0,z:-18};targetLabel='Найди выход из канализации';setMission('Пройти по канализации','Иди по туннелю до лестницы и второго люка.');}
+ if(n===4){scene.background.set(0x172b1d);scene.fog.color.set(0x172b1d);groundFloor(0x344a32,55,55);for(let i=0;i<42;i++){let x=(Math.random()-.5)*48,z=(Math.random()-.5)*48;if(Math.abs(x)<5&&z>0)continue;addTree(x,z,.7+Math.random()*.5)}for(let x of [-3,0,3])addGuard(x,-10,2);addFireTorch(-5,-11,.8);addFireTorch(5,-11,.8);addTent(6,-10);prisoner={rig:makeHumanoid('wood'),freed:false};prisoner.rig.root.position.set(0,0,-13);scene.add(prisoner.rig.root);box(prisoner.rig.root,[0,1.35,-.28],[.95,.13,.12],M.rope);target={x:0,z:-10};targetLabel='Победи трёх стражников';setMission('Новая миссия: спасти деревянного','Победи трёх огненных охранников. ENTER — удар, SPACE — прыжок.');}
+ if(n===5){scene.background.set(0x192d20);scene.fog.color.set(0x192d20);groundFloor(0x354d33,52,54);for(let i=0;i<40;i++){let x=(Math.random()-.5)*48,z=(Math.random()-.5)*48;if(Math.abs(x)<4&&z>-17)continue;addTree(x,z,.7+Math.random()*.6)}prisoner={rig:makeHumanoid('wood'),freed:false};prisoner.rig.root.position.set(1,0,-8);scene.add(prisoner.rig.root);box(prisoner.rig.root,[0,1.34,-.28],[.94,.13,.13],M.rope);box(prisoner.rig.root,[0,1.34,.28],[.94,.13,.13],M.rope);addTent(5,-5);knifeMesh=new THREE.Group();knifeMesh.position.set(5,.45,-4.2);addLevel(knifeMesh);box(knifeMesh,[0,0,0],[.12,.08,.62],M.iron);box(knifeMesh,[0,0,.32],[.16,.12,.18],M.wood2);target={x:5,z:-4.2};targetLabel='Найди нож в палатке';player.root.position.set(0,0,1);setMission('Найти нож','В лагере стало тихо. Найди нож возле палатки и нажми ENTER.');}
+ if(n===6){if(shovelTool){player.rightArm.remove(shovelTool);shovelTool=null}scene.background.set(0x18271d);scene.fog.color.set(0x18271d);groundFloor(0x344b33,60,62);for(let i=0;i<50;i++){let x=(Math.random()-.5)*52,z=(Math.random()-.5)*52;if(Math.abs(x)<8&&z>-8)continue;addTree(x,z,.65+Math.random()*.6)}player.root.position.set(0,0,8);target={x:0,z:-20};targetLabel='Иди за стрелкой';setMission('Идти за деревянным человеком','Деревянный человек: «Я отвлеку их. Иди за стрелкой!»');}
+ if(n===7){scene.background.set(0x24140f);scene.fog.color.set(0x24140f);groundFloor(0x473126,54,54);for(let i=0;i<12;i++){const a=i*Math.PI/6;const x=Math.cos(a)*19,z=Math.sin(a)*19;addFireTorch(x,z,1.1)}for(let x=-15;x<=15;x+=5){box(world,[x,1,-19],[.8,2,.8],M.wood2);ball(world,[x,2.3,-19],.65,M.fire)}player.root.position.set(0,0,9);king=makeHumanoid('king',1.55);king.root.position.set(0,0,-5);scene.add(king.root);king.staff=new THREE.Group();cylinder(king.staff,[0,-.7,0],.09,.09,2.5,M.wood2);ball(king.staff,[0,.62,0],.28,M.fire2);ball(king.staff,[0,.62,0],.14,M.glow);king.rightArm.add(king.staff);king.staff.position.set(.05,-.6,.05);king.weapon.visible=false;target={x:0,z:-9};targetLabel='Победи огненного короля';bossHits=0;ui.bossWrap.style.display='block';ui.bossCount.textContent='67';ui.bossFill.style.width='100%';setMission('Победить огненного короля','Король: «Хахаха! Я тебя и ждал! Готовься бежать!» Уклоняйся от посоха. После трёх ударов он отдыхает 7 секунд — зайди со спины и бей мечом!');}
+ registerStageCollisions(n);updateInventory();updateNavigation();
+ camera.position.set(player.root.position.x,player.root.position.y+4.2,player.root.position.z+6.2);camera.lookAt(player.root.position.x,player.root.position.y+1.25,player.root.position.z-0.5);
+}
+function updateHearts(){ui.hearts.textContent='♥ '.repeat(Math.max(0,playerHealth))+(playerHealth<3?'♡ '.repeat(3-playerHealth):'')}
+function updateNavigation(){ui.navText.textContent=targetLabel}
+function setTarget(x,z,label){target={x,z};targetLabel=label;updateNavigation()}
+function dist2(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
+function targetNear(limit=2.5){return dist2(player.root.position,target)<limit}
+function faceDirection(dx,dz,dt=1/60){if(Math.hypot(dx,dz)>.001){const desired=Math.atan2(dx,-dz);player.root.rotation.y=dampAngle(player.root.rotation.y,desired,12,dt)}}
+function createShovelTool(){if(shovelTool)player.rightArm.remove(shovelTool);shovelTool=new THREE.Group();shovelTool.position.set(.14,-.83,.18);box(shovelTool,[0,-.28,0],[.1,.78,.1],M.wood);box(shovelTool,[0,-.72,0],[.43,.13,.13],M.iron);box(shovelTool,[0,-.61,0],[.1,.24,.12],M.iron);player.rightArm.add(shovelTool);}
+function createPlayerSword(){if(shovelTool){player.rightArm.remove(shovelTool);shovelTool=null}const s=makeGoldenSword(player.rightArm);s.position.set(.13,-.83,.18);player.weapon=s;player.weapon.visible=false;}
+function toggleSword(){if(!swordOwned){setTip('Пока у тебя нет меча. Его подарит деревянный человек после спасения.');return}swordDrawn=!swordDrawn;player.weapon.visible=swordDrawn;updateInventory();setTip(swordDrawn?'Золотой меч в руке. ENTER — удар мечом.':'Меч убран. Нажми Y, чтобы достать его снова.')}
+function startAttack(){
+ if(attackCooldown>0)return;
+ const duration=swordDrawn?.72:.62;attackCooldown=duration;player.attackTime=duration;player.attackDuration=duration;player.attackType=swordDrawn?'sword':'punch';
+ const candidates=guards.filter(g=>g.alive&&g.kind==='guard'&&dist2(player.root.position,g.rig.root.position)<3.8);
+ if(stage===4&&candidates.length){
+  const targetGuard=candidates.sort((a,b)=>dist2(player.root.position,a.rig.root.position)-dist2(player.root.position,b.rig.root.position))[0];
+  const dx=targetGuard.rig.root.position.x-player.root.position.x,dz=targetGuard.rig.root.position.z-player.root.position.z;
+  player.root.rotation.y=Math.atan2(dx,-dz);
+  targetGuard.hp--;targetGuard.rig.hitFlash=.28;targetGuard.rig.attackTime=.3;targetGuard.rig.attackType='hit';
+  setTip(targetGuard.hp>0?'Удар кулаком! Стражник пошатнулся.':'Стражник повержен!');
+  if(targetGuard.hp<=0){targetGuard.alive=false;targetGuard.fade=.85;}
+  const remaining=guards.filter(g=>g.alive&&g.kind==='guard').length;ui.fight.textContent=`Охранники: ${3-remaining}/3`;
+  if(remaining===0){buildStage(5);setMission('Найти нож в палатке','Все стражники побеждены. Найди нож у палатки.');}
+ }
+ if(stage===7&&swordOwned&&swordDrawn&&king&&bossRest&&dist2(player.root.position,king.root.position)<4.1){
+  const local=new THREE.Vector3(player.root.position.x-king.root.position.x,0,player.root.position.z-king.root.position.z).applyAxisAngle(new THREE.Vector3(0,1,0),-king.root.rotation.y);
+  if(local.z>.25){bossHitCooldown=.24;bossHits++;ui.bossCount.textContent=String(67-bossHits);ui.bossFill.style.width=((67-bossHits)/67*100)+'%';setTip(`Удар золотым мечом! ${bossHits}/67`);king.hitFlash=.22;king.attackTime=.28;king.attackType='hit';if(bossHits>=67)finishBoss();}
+  else setTip('Король тебя видит! Зайди ему за спину во время отдыха.');
+ }
+}
+function movePlayer(dt,now){
+ const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+ const len=Math.hypot(forward,side),hasInput=len>.01,sneaking=!!(keys.ShiftLeft||keys.ShiftRight),speed=sneaking?2.25:5.1;
+ let actuallyMoving=false;
+ if(hasInput){
+  const f=forward/len,s=side/len;
+  // Movement is camera-relative: W always advances toward the camera's look direction.
+  const dx=(Math.sin(cameraYaw)*f+Math.cos(cameraYaw)*s)*speed*dt;
+  const dz=(-Math.cos(cameraYaw)*f+Math.sin(cameraYaw)*s)*speed*dt;
+  actuallyMoving=moveWithCollision(dx,dz);
+  if(actuallyMoving)faceDirection(dx,dz,dt);
+ }else{
+  // While idle, turn the avatar to match the camera heading.
+  player.root.rotation.y=dampAngle(player.root.rotation.y,cameraYaw,8.5,dt);
+ }
+ if(jumpPressed&&onGround){jumpVelocity=7.6;onGround=false;player.jumpY=0}jumpPressed=false;
+ if(!onGround){player.jumpY+=jumpVelocity*dt;jumpVelocity-=19*dt;if(player.jumpY<=0){player.jumpY=0;jumpVelocity=0;onGround=true}}
+ player.root.position.y=player.jumpY;player.moving=actuallyMoving;player.sneaking=sneaking;
+ animateRig(player,dt,actuallyMoving,0,sneaking);
+ if(!onGround){player.leftLeg.rotation.x=-.42;player.rightLeg.rotation.x=.42;player.leftArm.rotation.x=.45;player.rightArm.rotation.x=.45}
+ if(invulnerable>0){invulnerable-=dt;player.root.visible=Math.floor(now*15)%2===0}else player.root.visible=true;
+ if(attackCooldown>0)attackCooldown-=dt;
+}
+function updateGuards(dt,now){
+ for(const g of guards){
+  if(!g.alive){if(g.fade>0){g.fade-=dt;g.rig.root.rotation.z=THREE.MathUtils.damp(g.rig.root.rotation.z,Math.PI/2,8,dt);g.rig.root.position.y=Math.max(-.5,g.rig.root.position.y-dt*.5);}else g.rig.root.visible=false;continue;}
+  const d=dist2(player.root.position,g.rig.root.position);
+  if(g.kind==='guard'&&stage===4){
+   const dx=player.root.position.x-g.rig.root.position.x,dz=player.root.position.z-g.rig.root.position.z;
+   if(d<10&&d>1.55){const len=Math.max(.001,d);const sx=dx/len*1.75*dt,sz=dz/len*1.75*dt;if(!blockedAt(g.rig.root.position.x+sx,g.rig.root.position.z))g.rig.root.position.x+=sx;if(!blockedAt(g.rig.root.position.x,g.rig.root.position.z+sz))g.rig.root.position.z+=sz;}
+   g.rig.root.rotation.y=dampAngle(g.rig.root.rotation.y,Math.atan2(dx,-dz),10,dt);
+   g.attackCooldown=Math.max(0,g.attackCooldown-dt);const pendingDamage=g.damageTimer;g.damageTimer=Math.max(0,g.damageTimer-dt);
+   if(d<2.25&&g.attackCooldown<=0){g.attackCooldown=1.55;g.damageTimer=.31;g.rig.attackTime=.62;g.rig.attackType='punch';}
+   if(pendingDamage>0&&pendingDamage<=dt&&d<2.55&&invulnerable<=0)hurtPlayer();
+   animateRig(g.rig,dt,d>1.65&&d<10,now,false);
+   continue;
+  }
+  animateRig(g.rig,dt,false,now);
+  if(g.kind==='guard'&&stage===2){
+   // Walking up to a guard without sneaking starts a short capture sequence.
+   if(d<4.35&&!player.sneaking){beginCityCapture();return;}
+  }
+ }
+}
+function beginCityCapture(){
+ if(captureSequence||stage!==2)return;captureSequence={time:0,returned:false};keys={};jumpPressed=false;actionPressed=false;setTip('Стражники заметили тебя! Они бегут схватить тебя…');
+}
+function updateCityCapture(dt){
+ if(!captureSequence)return;const c=captureSequence;c.time+=dt;
+ if(!c.returned){
+  for(const g of guards){if(!g.alive)continue;const dx=player.root.position.x-g.rig.root.position.x,dz=player.root.position.z-g.rig.root.position.z,d=Math.hypot(dx,dz)||1;g.rig.root.rotation.y=dampAngle(g.rig.root.rotation.y,Math.atan2(dx,-dz),9,dt);if(d>1.05){g.grabbing=false;g.rig.root.position.x+=dx/d*3.2*dt;g.rig.root.position.z+=dz/d*3.2*dt;animateRig(g.rig,dt,true,clock.elapsedTime);}else{if(!g.grabbing){g.grabbing=true;g.rig.attackTime=.62;g.rig.attackType='punch';}animateRig(g.rig,dt,false,clock.elapsedTime);g.rig.leftArm.rotation.x=.82;g.rig.rightArm.rotation.x=.82;}}
+  player.leftArm.rotation.x=THREE.MathUtils.damp(player.leftArm.rotation.x,.95,7,dt);player.rightArm.rotation.x=THREE.MathUtils.damp(player.rightArm.rotation.x,.95,7,dt);player.torso.rotation.x=THREE.MathUtils.damp(player.torso.rotation.x,.24,5,dt);
+  if(c.time>1.45)document.querySelector('#cinematicFade').style.opacity=String(Math.min(1,(c.time-1.45)/.65));
+  if(c.time>2.15){
+   c.returned=true;
+   if(shovelTool){player.rightArm.remove(shovelTool);shovelTool=null;}
+   if(player.weapon){player.rightArm.remove(player.weapon);player.weapon=null;}
+   swordOwned=false;swordDrawn=false;shovelOwned=false;knifeOwned=false;digCount=0;updateInventory();
+   buildStage(0);setTip('Тебя снова бросили в камеру. Найди лопату и попробуй выбраться тише.');
+   document.querySelector('#cinematicFade').style.opacity='1';
+  }
+ }else{
+  if(c.time>2.55)document.querySelector('#cinematicFade').style.opacity=String(Math.max(0,1-(c.time-2.55)/.7));
+  if(c.time>3.3){captureSequence=null;player.leftArm.rotation.x=0;player.rightArm.rotation.x=0;player.torso.rotation.x=0;setTip('Найди лопату у правой стены. Подойди и нажми ENTER.');}
+ }
+}
+function spawnBossOrb(){
+ if(!king)return;
+ king.staff.updateWorldMatrix(true,true);
+ const origin=king.staff.localToWorld(new THREE.Vector3(0,.62,0));
+ const orb=new THREE.Mesh(new THREE.SphereGeometry(.23,16,12),M.blueMagic);orb.position.copy(origin);orb.castShadow=true;
+ const glow=new THREE.PointLight(0x28aaff,1.8,5);orb.add(glow);const core=new THREE.Mesh(new THREE.SphereGeometry(.095,10,8),new THREE.MeshBasicMaterial({color:0xc4f3ff}));orb.add(core);scene.add(orb);
+ const aim=new THREE.Vector3(player.root.position.x,player.root.position.y+1.15,player.root.position.z).sub(origin).normalize();
+ magicProjectiles.push({mesh:orb,velocity:aim.multiplyScalar(8.5),life:4.2});
+}
+function updateMagicProjectiles(dt){
+ for(let i=magicProjectiles.length-1;i>=0;i--){const p=magicProjectiles[i];p.life-=dt;p.mesh.position.addScaledVector(p.velocity,dt);p.mesh.rotation.x+=dt*4;p.mesh.rotation.y+=dt*5;
+  if(p.mesh.position.distanceTo(new THREE.Vector3(player.root.position.x,player.root.position.y+1,player.root.position.z))<.78){if(invulnerable<=0)hurtPlayer();p.life=0;setTip('Синий магический шар попал! Уворачивайся в сторону или прыгай.');}
+  if(p.life<=0){scene.remove(p.mesh);magicProjectiles.splice(i,1);}
+ }
+}
+function updateBoss(dt,now){
+ if(stage!==7||!king)return;
+ bossCycle+=dt;const cycle=bossCycle%10.8;const cycleId=Math.floor(bossCycle/10.8);if(cycleId!==bossCycleId){bossCycleId=cycleId;lastBossStrike=-1;}
+ bossRest=cycle>3.35&&cycle<10.35;
+ const strikeIndex=cycle<.62?0:(cycle>1.35&&cycle<1.97?1:(cycle>2.55&&cycle<3.17?2:-1));
+ const dx=player.root.position.x-king.root.position.x,dz=player.root.position.z-king.root.position.z;
+ king.root.rotation.y=dampAngle(king.root.rotation.y,Math.atan2(dx,-dz),bossRest?1.35:5.2,dt);
+ animateRig(king,dt,false,now);
+ const strike=strikeIndex>=0;
+ if(strike){
+  const phase=strikeIndex===0?cycle/.62:(strikeIndex===1?(cycle-1.35)/.62:(cycle-2.55)/.62);
+  king.rightArm.rotation.x=-.38+Math.sin(Math.min(1,phase)*Math.PI)*1.65;king.rightArm.rotation.z=-.18-Math.sin(Math.min(1,phase)*Math.PI)*.2;king.torso.rotation.x=.05;
+  if(lastBossStrike!==strikeIndex){lastBossStrike=strikeIndex;spawnBossOrb();}
+  setTip('Король стреляет СИНИМИ магическими шарами! Уворачивайся в сторону или прыгай!');
+  if(bossHitCooldown<=0&&dist2(player.root.position,king.root.position)<2.65&&onGround){hurtPlayer();bossHitCooldown=.8;const px=player.root.position.x-king.root.position.x,pz=player.root.position.z-king.root.position.z;player.root.position.x+=Math.sign(px||1)*.65;player.root.position.z+=Math.sign(pz||1)*.65;}
+ }else if(bossRest){king.rightArm.rotation.x=THREE.MathUtils.damp(king.rightArm.rotation.x,0,8,dt);king.rightArm.rotation.z=THREE.MathUtils.damp(king.rightArm.rotation.z,0,8,dt);setTip('КОРОЛЬ ОТДЫХАЕТ! 7 секунд — зайди ему за спину и бей ENTER с золотым мечом!');}
+ bossHitCooldown=Math.max(0,bossHitCooldown-dt);
+}
+function updateNavArrow(){const dx=target.x-player.root.position.x,dz=target.z-player.root.position.z;const a=Math.atan2(dx,-dz)-cameraYaw;ui.navArrow.style.transform=`rotate(${a*180/Math.PI}deg)`;}
+function updateActionPrompt(){let text='';const p=player.root.position;
+ if(stage===0){if(!shovelOwned&&shovelObject&&dist2(p,shovelObject.position)<3.25)text='ENTER — ВЗЯТЬ ЛОПАТУ';else if(shovelOwned&&digTiles.some(o=>o.visible&&dist2(p,o.getWorldPosition(new THREE.Vector3()))<2.7))text='ENTER — КОПАТЬ';}
+ else if(stage===2){if(dist2(p,{x:0,z:-23})<3.2)text='ENTER — ОТКРЫТЬ ЛЮК';}
+ else if(stage===4&&guards.some(g=>g.alive&&g.kind==='guard')&&guards.some(g=>g.alive&&g.kind==='guard'&&dist2(p,g.rig.root.position)<3.8))text='ENTER — УДАР КУЛАКОМ';
+ else if(stage===5){if(!knifeOwned&&knifeMesh&&dist2(p,knifeMesh.position)<2.8)text='ENTER — ВЗЯТЬ НОЖ';else if(knifeOwned&&prisoner&&!prisoner.freed&&dist2(p,prisoner.rig.root.position)<3.4)text='ENTER — РАЗРЕЗАТЬ ВЕРЁВКИ';}
+ else if(stage===7&&swordOwned&&swordDrawn&&king&&bossRest&&dist2(p,king.root.position)<4.2)text='ENTER — УДАРИТЬ КОРОЛЯ';
+ ui.actionPrompt.textContent=text;ui.actionPrompt.style.display=text?'block':'none';}
+let previousStage=stage;
+function progressLevel(){if(stage===1&&player.root.position.z< -17){buildStage(2);return}if(stage===2&&dist2(player.root.position,{x:0,z:-23})<2.5&&actionPressed){interact();return}if(stage===3&&player.root.position.z< -17){buildStage(4);return}if(stage===4&&sub===0&&guards.filter(g=>g.kind==='guard'&&g.alive).length===0){sub=1;setTarget(5,-4.2,'Найди нож в палатке');setMission('Найти нож в палатке','Стражники побеждены. Найди нож возле палатки.')}if(stage===6&&player.root.position.z< -16){buildStage(7);return}}
+
+// ---------- MISSING GAMEPLAY CORE (animation, actions and controls) ----------
+function animateRig(rig,dt,moving=false,phase=0,sneaking=false){
+ if(!rig)return;
+ rig.torso.rotation.y=Math.PI;
+ rig.walkTime=(rig.walkTime||0)+dt*(moving?1:0);rig.idleTime=(rig.idleTime||0)+dt;
+ const t=rig.walkTime*(sneaking?7.2:9.0);
+ let baseLeftArm=0,baseRightArm=0,baseLeftLeg=0,baseRightLeg=0;
+ if(moving){
+  const stride=sneaking?.24:.43;const swing=Math.sin(t)*stride;
+  baseLeftLeg=swing;baseRightLeg=-swing;baseLeftArm=-swing*.72;baseRightArm=swing*.72;
+  rig.torso.rotation.x=.025+Math.max(0,Math.cos(t))*.018;rig.torso.rotation.z=Math.sin(t*2)*.009;
+ }else{
+  rig.torso.rotation.x=Math.sin(rig.idleTime*1.5)*.006;rig.torso.rotation.z=Math.sin(rig.idleTime*1.1)*.004;
+ }
+ rig.leftLeg.rotation.x=THREE.MathUtils.damp(rig.leftLeg.rotation.x,baseLeftLeg,18,dt);
+ rig.rightLeg.rotation.x=THREE.MathUtils.damp(rig.rightLeg.rotation.x,baseRightLeg,18,dt);
+ rig.leftArm.rotation.x=THREE.MathUtils.damp(rig.leftArm.rotation.x,baseLeftArm,16,dt);
+ rig.rightArm.rotation.x=THREE.MathUtils.damp(rig.rightArm.rotation.x,baseRightArm,16,dt);
+ rig.leftArm.rotation.z=THREE.MathUtils.damp(rig.leftArm.rotation.z,0,14,dt);rig.rightArm.rotation.z=THREE.MathUtils.damp(rig.rightArm.rotation.z,0,14,dt);
+ rig.head.rotation.x=moving?-Math.sin(t)*.012:Math.sin(rig.idleTime*1.1)*.006;
+ if(rig.attackTime>0){
+  rig.attackTime=Math.max(0,rig.attackTime-dt);const duration=rig.attackDuration||.62;const p=THREE.MathUtils.clamp(1-rig.attackTime/duration,0,1);
+  const smooth=v=>v*v*(3-2*v);let armX=baseRightArm,armZ=0;
+  if(rig.attackType==='sword'){
+   // A readable sword arc: pull the blade back, sweep across the body, then recover.
+   if(p<.32)armX=THREE.MathUtils.lerp(baseRightArm,-.92,smooth(p/.32));
+   else if(p<.68)armX=THREE.MathUtils.lerp(-.92,1.32,smooth((p-.32)/.36));
+   else armX=THREE.MathUtils.lerp(1.32,baseRightArm,smooth((p-.68)/.32));
+   armZ=-.12-(p>.32&&p<.75?Math.sin(((p-.32)/.43)*Math.PI)*.42:0);
+   rig.leftArm.rotation.x=THREE.MathUtils.lerp(baseLeftArm,.28,.7);
+   rig.torso.rotation.y=Math.PI-(p>.32&&p<.75?Math.sin(((p-.32)/.43)*Math.PI)*.16:0);
+   if(rig.weapon?.userData?.trail)rig.weapon.userData.trail.visible=p>.28&&p<.78;
+  }else{
+   // Punch: shoulder winds back, fist extends straight ahead, then returns to rest.
+   if(p<.34)armX=THREE.MathUtils.lerp(baseRightArm,-.68,smooth(p/.34));
+   else if(p<.66)armX=THREE.MathUtils.lerp(-.68,1.18,smooth((p-.34)/.32));
+   else armX=THREE.MathUtils.lerp(1.18,baseRightArm,smooth((p-.66)/.34));
+   armZ=-.10;rig.leftArm.rotation.x=THREE.MathUtils.lerp(baseLeftArm,-.32,.65);
+   rig.torso.rotation.x+=p>.34&&p<.68?Math.sin(((p-.34)/.34)*Math.PI)*.075:0;
+  }
+  rig.rightArm.rotation.x=armX;rig.rightArm.rotation.z=armZ;
+ }
+ if(rig.weapon?.userData?.trail&&rig.attackTime<=0)rig.weapon.userData.trail.visible=false;
+ if(rig.hitFlash>0){rig.hitFlash=Math.max(0,rig.hitFlash-dt);rig.root.rotation.z=Math.sin((rig.hitFlash/.22)*Math.PI)*.1;}
+ else if(rig.root.rotation.z!==0&&rig.kind!=='guard')rig.root.rotation.z=THREE.MathUtils.damp(rig.root.rotation.z,0,8,dt);
+}
+function hurtPlayer(){
+ if(invulnerable>0)return;
+ playerHealth=Math.max(0,playerHealth-1);invulnerable=1.15;updateHearts();
+ if(playerHealth<=0){
+  const retry=stage;
+  say(['Ты потерял все силы. Попробуй ещё раз!'],()=>{buildStage(retry);setTip('Попробуй снова. Следи за движениями стражников и короля.');});
+ }else setTip('Осторожно! Тебя задели. Осталось жизней: '+playerHealth+'.');
+}
+function createVictoryCrown(){
+ const crown=new THREE.Group();
+ const goldMat=M.gold.clone();
+ const band=new THREE.Mesh(new THREE.CylinderGeometry(.48,.53,.14,20,1,false),goldMat);
+ band.position.y=.08;band.castShadow=true;band.receiveShadow=true;crown.add(band);
+ const inner=new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.11,20,1,true),goldMat);
+ inner.position.y=.08;crown.add(inner);
+ for(let i=0;i<7;i++){
+  const a=i/7*Math.PI*2;
+  const spike=new THREE.Mesh(new THREE.ConeGeometry(.09,.42,5),goldMat);
+  spike.position.set(Math.cos(a)*.39,.34,Math.sin(a)*.39);spike.rotation.z=Math.cos(a)*-.16;spike.rotation.x=Math.sin(a)*.16;spike.castShadow=true;crown.add(spike);
+  const jewel=new THREE.Mesh(new THREE.SphereGeometry(.065,10,8),M.fire2);
+  jewel.position.set(Math.cos(a)*.51,.1,Math.sin(a)*.51);crown.add(jewel);
+ }
+ const frontGem=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),new THREE.MeshStandardMaterial({color:0x83d7a4,emissive:0x205d36,emissiveIntensity:.7,metalness:.25,roughness:.25}));
+ frontGem.position.set(0,.19,.49);crown.add(frontGem);
+ return crown;
+}
+function createKingAsh(position){
+ const particles=[];const ashColors=[0x282321,0x48423c,0x62584d,0x9a5c33,0x322b27];
+ if(king){king.root.updateMatrixWorld(true);}
+ for(let i=0;i<72;i++){
+  const material=new THREE.MeshStandardMaterial({color:ashColors[i%ashColors.length],roughness:1,transparent:true,opacity:.96});
+  const size=.045+Math.random()*.095;
+  const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(size,0),material);
+  let point;
+  if(king){point=king.root.localToWorld(new THREE.Vector3((Math.random()-.5)*.9,.25+Math.random()*2.7,(Math.random()-.5)*.55));}
+  else point=new THREE.Vector3(position.x+(Math.random()-.5),position.y+Math.random()*3,position.z+(Math.random()-.5));
+  mesh.position.copy(point);mesh.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);scene.add(mesh);
+  const velocity=new THREE.Vector3((Math.random()-.5)*1.9,.45+Math.random()*1.9,(Math.random()-.5)*1.9);
+  particles.push({mesh,velocity,life:2.2+Math.random()*1.45,maxLife:3.65});
+ }
+ return particles;
+}
+function createMossWave(origin){
+ const patches=[];const patchGeometry=new THREE.SphereGeometry(1,12,8);
+ const rings=8;
+ for(let ring=0;ring<rings;ring++){
+  const count=7+ring*5;
+  for(let i=0;i<count;i++){
+   const angle=(i/count)*Math.PI*2+(ring%2)*.18;
+   const radius=.8+ring*2.05+(Math.random()-.5)*.65;
+   const x=origin.x+Math.cos(angle)*radius;
+   const z=origin.z+Math.sin(angle)*radius*.82;
+   const g=new THREE.Group();g.position.set(x,-.07,z);scene.add(g);
+   const mat=(Math.random()<.5?M.moss:M.moss2).clone();
+   const main=new THREE.Mesh(patchGeometry,mat);main.scale.set(.8,.085,.58);main.castShadow=true;main.receiveShadow=true;g.add(main);
+   for(let j=0;j<3;j++){
+    const leaf=new THREE.Mesh(patchGeometry,(j===1?M.leaf:M.moss).clone());
+    const a=j/3*Math.PI*2;leaf.position.set(Math.cos(a)*.38,.045,Math.sin(a)*.24);leaf.scale.set(.24,.12,.16);leaf.rotation.y=a;g.add(leaf);
+   }
+   g.scale.setScalar(.001);
+   patches.push({group:g,delay:ring*.22+Math.random()*.16,duration:.8+Math.random()*.35,spread:1+Math.random()*.35});
+  }
+ }
+ // A few taller moss tufts make the growth visibly climb around the arena.
+ for(let i=0;i<16;i++){
+  const a=i/16*Math.PI*2,r=5+Math.random()*12;
+  const x=origin.x+Math.cos(a)*r,z=origin.z+Math.sin(a)*r;
+  const tuft=new THREE.Group();tuft.position.set(x,0,z);scene.add(tuft);
+  for(let j=0;j<3;j++){
+   const leaf=new THREE.Mesh(new THREE.ConeGeometry(.16,.75+Math.random()*.45,5),M.leaf.clone());
+   leaf.position.set((j-1)*.17,.33,0);leaf.rotation.z=(j-1)*-.28;leaf.scale.y=1;tuft.add(leaf);
+  }
+  tuft.scale.setScalar(.001);patches.push({group:tuft,delay:1.0+Math.random()*1.6,duration:1.1,spread:1});
+ }
+ return patches;
+}
+function finishBoss(){
+ if(endingSequence)return;
+ gamePaused=true;ui.bossWrap.style.display='none';document.querySelector('#hud').style.display='none';
+ document.querySelector('#ending').style.display='none';
+ const kingPosition=king?king.root.position.clone():new THREE.Vector3(0,0,-5);
+ const ashes=createKingAsh(kingPosition);
+ const kingFadeMeshes=[];
+ if(king){king.root.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.transparent=true;o.material.depthWrite=false;o.material.opacity=1;kingFadeMeshes.push(o);}});}
+ const crown=createVictoryCrown();
+ crown.position.set(kingPosition.x,kingPosition.y+3.95,kingPosition.z);crown.scale.setScalar(1.55);scene.add(crown);
+ // Place the hero near the fallen crown so the pickup is shown as part of the cutscene.
+ const heroStart=new THREE.Vector3(kingPosition.x,0,kingPosition.z+4.2);
+ player.root.position.copy(heroStart);player.root.rotation.y=Math.PI;
+ player.root.visible=true;player.torso.rotation.set(0,Math.PI,0);player.head.rotation.set(0,Math.PI,0);
+ player.leftArm.rotation.set(0,0,0);player.rightArm.rotation.set(0,0,0);player.leftLeg.rotation.set(0,0,0);player.rightLeg.rotation.set(0,0,0);
+ player.attackTime=0;player.moving=false;player.jumpY=0;
+ const floorMesh=stageObjects.find(o=>o&&o.isMesh&&o.geometry?.type==='BoxGeometry'&&o.scale?.x>45&&o.position.y<0);
+ const fade=document.querySelector('#cinematicFade');fade.style.transition='opacity .85s';fade.style.opacity='0';
+ introTitle('ПОСЛЕДНИЙ УДАР');introCaption('Огненный король повержен…');
+ cameraYaw=0;cameraPitch=.22;cameraDistance=8.7;
+ endingSequence={time:0,kingPosition,heroStart,ashes,crown,floorMesh,kingFadeMeshes,moss:[],mossStarted:false,crownAttached:false};
+}
+function updateEndingSequence(dt){
+ const e=endingSequence;if(!e)return;e.time+=dt;const t=e.time;
+ const ease=x=>{x=THREE.MathUtils.clamp(x,0,1);return 1-Math.pow(1-x,3)};
+ // The king breaks apart into drifting ash; the crown is released and falls separately.
+ if(t<2.65){
+  if(king){
+   king.root.rotation.z=Math.sin(t*28)*.045*(1-t/2.65);king.root.rotation.x=Math.sin(t*17)*.025;
+   const dissolve=THREE.MathUtils.clamp(t/2.0,0,1);
+   for(const mesh of e.kingFadeMeshes)mesh.material.opacity=1-dissolve;
+   if(t>=2.0)king.root.visible=false;
+  }
+  introTitle('ПАДЕНИЕ ОГНЕННОГО КОРОЛЯ');introCaption('Доспехи трескаются и рассыпаются… огонь короля гаснет, превращаясь в пепел.');
+ }
+ for(const p of e.ashes){
+  if(p.life>0){p.life-=dt;p.velocity.y-=.45*dt;p.mesh.position.addScaledVector(p.velocity,dt);p.mesh.rotation.x+=dt*2.1;p.mesh.rotation.z+=dt*1.4;p.mesh.material.opacity=Math.max(0,p.life/p.maxLife);if(p.life<=0){scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();}}
+ }
+ if(t<4.25){
+  const crownFall=ease((t-.35)/2.3);
+  e.crown.position.set(e.kingPosition.x,THREE.MathUtils.lerp(e.kingPosition.y+3.95,.04,crownFall),e.kingPosition.z);
+  e.crown.rotation.set(.08*crownFall,Math.sin(t*1.8)*.18,Math.sin(t*2.1)*.17*(1-crownFall));
+  const crownScale=THREE.MathUtils.lerp(1.55,.78,crownFall);e.crown.scale.setScalar(crownScale);
+ }
+ if(t>=2.65&&t<4.25){
+  introTitle('КОРОНА ПАДАЕТ');introCaption('Корона короля падает на землю и становится меньше…');
+  const walk=ease((t-2.65)/1.55);player.root.position.set(e.heroStart.x,0,e.heroStart.z-walk*1.45);
+  animateRig(player,dt,walk<.98,t*2.2,false);player.root.rotation.y=Math.PI;
+ }else if(t>=4.25&&t<5.75){
+  introTitle('ПОСЛЕДНИЙ ДАР');introCaption('Ты подходишь к короне и поднимаешь её.');
+  player.root.position.set(e.heroStart.x,0,e.heroStart.z-1.45);player.root.rotation.y=Math.PI;
+  const raise=ease((t-4.25)/.65);player.leftArm.rotation.z=2.35*raise;player.rightArm.rotation.z=-2.35*raise;player.torso.rotation.x=-.09*raise;player.head.rotation.x=.16*raise;
+  if(!e.crownAttached){
+   player.head.updateMatrixWorld(true);
+   const crownTarget=player.head.localToWorld(new THREE.Vector3(0,.42,0));
+   const lift=ease((t-4.35)/1.15);const start=new THREE.Vector3(e.kingPosition.x,.04,e.kingPosition.z);
+   e.crown.position.lerpVectors(start,crownTarget,lift);e.crown.rotation.set(0,0,Math.sin((1-lift)*Math.PI)*.13);
+   e.crown.scale.setScalar(THREE.MathUtils.lerp(.78,.82,lift));
+   if(t>=5.55){
+    scene.remove(e.crown);player.head.add(e.crown);e.crown.position.set(0,.42,0);e.crown.rotation.set(0,0,0);e.crown.scale.setScalar(.82);e.crownAttached=true;
+   }
+  }
+ }else if(t>=5.75){
+  introTitle('КОРОНА МОХОВОГО КОРОЛЯ');introCaption('Ты надеваешь корону. Вокруг тебя начинает разрастаться мох…');
+  player.root.position.set(e.heroStart.x,0,e.heroStart.z-1.45);player.root.rotation.y=Math.PI;
+  const lower=ease((t-5.75)/.65);player.leftArm.rotation.z=2.35*(1-lower);player.rightArm.rotation.z=-2.35*(1-lower);player.torso.rotation.x=-.09*(1-lower);player.head.rotation.x=0;
+ }
+ // Camera moves through the death, pickup and rebirth beats instead of freezing on the boss bar.
+ let camPos,look;
+ if(t<3.9){camPos=new THREE.Vector3(e.kingPosition.x+6,5.6,e.kingPosition.z+8.2);look=new THREE.Vector3(e.kingPosition.x,2.0,e.kingPosition.z+.4);}
+ else if(t<6.35){camPos=new THREE.Vector3(player.root.position.x+5.4,4.2,player.root.position.z+4.5);look=new THREE.Vector3(player.root.position.x,2.0,player.root.position.z-.3);}
+ else{const turn=THREE.MathUtils.clamp((t-6.35)/2.2,0,1);camPos=new THREE.Vector3(player.root.position.x+THREE.MathUtils.lerp(5.4,-5.4,turn),5.7,player.root.position.z+7.5);look=new THREE.Vector3(player.root.position.x,1.5,player.root.position.z-1.2);}
+ camera.position.lerp(camPos,1-Math.exp(-2.2*dt));camera.lookAt(look);
+ // Moss spreads in widening rings and changes the dead arena floor into living green ground.
+ if(t>=6.35&&!e.mossStarted){e.moss=createMossWave(player.root.position.clone());e.mossStarted=true;}
+ if(e.mossStarted){
+  const growth=THREE.MathUtils.clamp((t-6.35)/2.7,0,1);
+  for(const patch of e.moss){const p=ease((t-6.35-patch.delay)/patch.duration)*patch.spread;patch.group.scale.setScalar(Math.max(.001,p));}
+  if(e.floorMesh&&e.floorMesh.material?.color){e.floorMesh.material.color.lerpColors(new THREE.Color(0x473126),new THREE.Color(0x345d38),growth);}
+  scene.background.lerpColors(new THREE.Color(0x24140f),new THREE.Color(0x172c1d),growth);
+  if(scene.fog?.color)scene.fog.color.lerpColors(new THREE.Color(0x24140f),new THREE.Color(0x1b3522),growth);
+ }
+ if(t>=9.15){introTitle('');introCaption('');document.querySelector('#cinematicFade').style.opacity=String(THREE.MathUtils.clamp((t-9.15)/.9,0,1));}
+ if(t>=10.15){
+  document.querySelector('#cinematicTitle').style.opacity='0';document.querySelector('#cinematicCaption').style.opacity='0';
+  document.querySelector('#cinematicFade').style.opacity='1';
+  document.querySelector('#ending').style.display='flex';
+  endingSequence=null;gamePaused=true;
+ }
+}
+function interact(){
+ if(stage===0){
+  if(!shovelOwned){
+   if(shovelObject&&dist2(player.root.position,shovelObject.position)<3.25){
+    shovelOwned=true;shovelObject.visible=false;createShovelTool();updateInventory();setTarget(-2.4,-1.5,'Найди слабые доски пола');setMission('Прокопать туннель','Лопата найдена! Подойди к деревянным доскам на полу и нажимай ENTER, чтобы копать.');
+   }else setTip('Подойди к лопате у правой стены. Когда появится подсказка ENTER, нажми её на клавиатуре.');
+  }else{
+   const available=digTiles.filter(o=>o.visible);
+   if(!available.length){buildStage(1);return;}
+   const near=available.map(o=>({o,d:dist2(player.root.position,o.getWorldPosition(new THREE.Vector3()))})).sort((a,b)=>a.d-b.d)[0];
+   if(near&&near.d<2.3){near.o.visible=false;digCount++;setTip(`Копаешь туннель… ${digCount}/6`);if(digCount>=6){say(['Последняя доска поддалась. Ты прокопал туннель под стеной!','Теперь проберись через город и доберись до канализации.'],()=>buildStage(1));}}
+   else setTip('Подойди к отмеченным доскам на полу и нажми ENTER.');
+  }
+  return;
+ }
+ if(stage===2){
+  if(dist2(player.root.position,{x:0,z:-23})<3.2){say(['Ты нашёл старый люк. Подними его и спускайся вниз.'],()=>buildStage(3));}
+  else setTip('Люк находится в дальнем конце улицы. Следуй за стрелкой и не попадайся стражникам.');
+  return;
+ }
+ if(stage===5){
+  if(!knifeOwned){
+   if(knifeMesh&&dist2(player.root.position,knifeMesh.position)<2.5){knifeOwned=true;knifeMesh.visible=false;updateInventory();setTarget(1,-8,'Освободи деревянного человека');setMission('Освободить деревянного','Нож найден! Подойди к связанному человеку и нажми ENTER, чтобы разрезать верёвки.');}
+   else setTip('Ищи нож у входа в палатку.');
+   return;
+  }
+  if(prisoner&&!prisoner.freed&&dist2(player.root.position,prisoner.rig.root.position)<3.2){
+   prisoner.freed=true;prisoner.rig.root.traverse(o=>{if(o.isMesh&&o.material===M.rope)o.visible=false;});
+   say(['Деревянный человек: «Спасибо! Ты спас меня!»','«Вот тебе золотой меч. Он поможет победить огненного короля!»'],()=>{
+    swordOwned=true;swordDrawn=false;createPlayerSword();updateInventory();buildStage(6);setTip('Деревянный человек убежал в туман. Следуй за стрелкой. Нажми Y, чтобы достать золотой меч.');
+   });
+  }else setTip('Подойди к связанному деревянному человеку.');
+  return;
+ }
+ if(stage===7){setTip('Во время отдыха короля зайди ему за спину и нажми ENTER с достанутым мечом.');return;}
+ setTip('Следуй за стрелкой к следующей цели.');
+}
+function onKeyDown(e){
+ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(e.code))e.preventDefault();
+ if(e.repeat)return;keys[e.code]=true;
+ if(e.code==='Enter'&&!gamePaused&&!captureSequence)actionPressed=true;
+ if(e.code==='Space'&&!gamePaused&&!captureSequence)jumpPressed=true;
+ if(e.code==='KeyY'&&!gamePaused&&!captureSequence)toggleSword();
+}
+function onKeyUp(e){keys[e.code]=false;}
+window.addEventListener('keydown',onKeyDown,{passive:false});
+window.addEventListener('keyup',onKeyUp);
+window.addEventListener('blur',()=>{keys={};});
+
+function updateGameCamera(dt){
+ const target=new THREE.Vector3(player.root.position.x,player.root.position.y+1.28,player.root.position.z);
+ const cp=Math.cos(cameraPitch),sp=Math.sin(cameraPitch);
+ const desired=new THREE.Vector3(
+  target.x-Math.sin(cameraYaw)*cp*cameraDistance,
+  target.y+sp*cameraDistance,
+  target.z+Math.cos(cameraYaw)*cp*cameraDistance
+ );
+ // Keep the third-person camera outside walls and bars instead of letting it clip through geometry.
+ const ray=desired.clone().sub(target);const rayLength=ray.length();ray.normalize();
+ cameraRaycaster.set(target,ray);cameraRaycaster.far=rayLength;
+ const hits=cameraRaycaster.intersectObjects(world.children,true);
+ let safeLength=rayLength;
+ for(const h of hits){if(h.distance>.35){safeLength=Math.min(safeLength,Math.max(1.45,h.distance-.32));break;}}
+ if(safeLength<rayLength)desired.copy(target).addScaledVector(ray,safeLength);
+ camera.position.lerp(desired,1-Math.exp(-11*dt));camera.lookAt(target);
+}
+const canvas=renderer.domElement;canvas.style.cursor='crosshair';canvas.addEventListener('click',()=>{if(gameStarted&&!document.pointerLockElement&&canvas.requestPointerLock){try{const lock=canvas.requestPointerLock();if(lock&&lock.catch)lock.catch(()=>{});}catch(_){}}});
+canvas.addEventListener('mousedown',e=>{if(e.button===0&&gameStarted){mouseDragging=true;lastMouseX=e.clientX;lastMouseY=e.clientY;}});
+window.addEventListener('mouseup',()=>{mouseDragging=false;});
+window.addEventListener('mousemove',e=>{
+ if(!gameStarted)return;
+ if(document.pointerLockElement===canvas){cameraYaw+=e.movementX*.0028;cameraPitch+=e.movementY*.0022;}
+ else if(mouseDragging){const dx=e.clientX-lastMouseX,dy=e.clientY-lastMouseY;lastMouseX=e.clientX;lastMouseY=e.clientY;cameraYaw+=dx*.004;cameraPitch+=dy*.003;}
+ cameraPitch=THREE.MathUtils.clamp(cameraPitch,.08,.72);
+});
+window.addEventListener('contextmenu',e=>{if(gameStarted)e.preventDefault();});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==canvas)mouseDragging=false;});
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04),now=clock.elapsedTime;if(!gameStarted){if(introActive)updateIntro(dt,now);renderer.render(scene,camera);return}if(gamePaused){if(endingSequence)updateEndingSequence(dt);renderer.render(scene,camera);return}
+ if(captureSequence){updateCityCapture(dt);updateActionPrompt();updateGameCamera(dt);renderer.render(scene,camera);return;}
+ movePlayer(dt,now);updateGuards(dt,now);if(captureSequence){updateCityCapture(dt);updateGameCamera(dt);renderer.render(scene,camera);return;}
+ updateBoss(dt,now);updateMagicProjectiles(dt);
+ if(actionPressed){actionPressed=false;if(stage===4&&guards.some(g=>g.alive&&g.kind==='guard'))startAttack();else if(stage===7&&swordOwned&&swordDrawn)startAttack();else interact();}
+ progressLevel();updateNavArrow();updateActionPrompt();updateGameCamera(dt);renderer.render(scene,camera)}
+
+// ---------- НАЧАЛЬНАЯ 3D-ПРЕДЫСТОРИЯ ----------
+function introCaption(text){const el=document.querySelector('#cinematicCaption');el.textContent=text;el.style.opacity=text?'1':'0'}
+function introTitle(text){const el=document.querySelector('#cinematicTitle');el.textContent=text;el.style.opacity=text?'1':'0'}
+function buildIntroCinematic(){
+ clearLevel();introTime=0;scene.background.set(0x21130e);scene.fog.color.set(0x21130e);scene.fog.near=42;scene.fog.far=135;
+ groundFloor(0x322b21,115,115);
+ const introBox=(pos,size,material)=>box(world,pos,size,material);
+ // Broad fire kingdom, visible from the opening bird's-eye camera.
+ for(const [x,z,w,d,h,color] of [[-17,-14,9,10,11,M.fire],[0,-18,12,12,15,M.red],[17,-14,9,10,10,M.fire],[ -18,-34,10,9,8,M.red],[0,-39,13,10,18,M.red],[18,-34,10,9,9,M.fire],[-34,-25,8,12,7,M.fire],[34,-25,8,12,7,M.red]]){
+  introBox([x,h/2,z],[w,h,d],color);introBox([x,h+.2,z],[w+0.7,.4,d+.7],M.iron);
+  for(let y=1.5;y<h-1;y+=2.3)for(let side of [-1,1])introBox([x+side*w*.28,y,z+d/2+.06],[.85,.72,.13],M.fire2);
+  const topFlame=ball(world,[x,h+.95,z],.75,M.fire2);topFlame.scale.y=1.55;const l=new THREE.PointLight(0xff571c,2.4,21);l.position.set(x,h+1.1,z);scene.add(l);stageObjects.push(l);
+ }
+ // Main glowing streets and lava channels.
+ for(let x of [-27,-9,9,27]){introBox([x,.04,-25],[2,.12,43],M.fire2);for(let z=-45;z<0;z+=7){addFireTorch(x,z,.7)}}
+ introBox([0,.03,-25],[7,.15,48],M.wood2);
+ // Palace and huge crowned king on the tallest dais.
+ introBox([0,.45,-46],[16,.9,13],M.iron);introBox([0,5.8,-47],[13,11,9],M.red);introBox([0,11.4,-47],[15,.6,11],M.gold);
+ for(let x of [-5,5])introBox([x,8,-41],[1.3,8,1.3],M.gold);
+ introKing=makeHumanoid('king',2.25);introKing.root.position.set(0,12,-47);introKing.root.rotation.y=Math.PI;scene.add(introKing.root);
+ // Townsfolk patrol the streets in small loops. They are clearly visible from above.
+ const citizenSpots=[[-24,-12],[-12,-25],[12,-13],[24,-29],[-25,-39],[25,-7],[-8,-43],[9,-33]];
+ for(let i=0;i<citizenSpots.length;i++){const [x,z]=citizenSpots[i];const r=makeHumanoid('citizen',.85+Math.random()*.16);r.root.position.set(x,0,z);r.userData={baseX:x,baseZ:z,phase:i*1.1,radius:1.5+(i%3)*.5};scene.add(r.root);introPeople.push(r)}
+ // Forest path in front of town.
+ for(const [x,z] of [[-13,5],[-10,13],[11,7],[15,16],[-20,21],[20,26],[-5,29],[7,35],[-17,38],[18,42]])addTree(x,z,1.15);
+ for(let i=-3;i<=3;i++)introBox([i*2.1,.015,5],[1.55,.05,30],M.wood2);
+ player.root.position.set(0,0,31);player.root.rotation.y=0;
+ introGuards=[];
+ for(const [x,z] of [[-6,3],[6,3]]){const r=makeHumanoid('guard',1.12);r.root.position.set(x,0,z);r.root.rotation.y=Math.PI;scene.add(r.root);introGuards.push(r)}
+ // Start with a high, angled bird's-eye view of the full city.
+ camera.position.set(66,61,54);camera.lookAt(0,0,-24);
+ introTitle('КОРОЛЕВСТВО ОГНЯ');introCaption('Далеко от Моховой деревни стоит город, построенный из огня…');
+}
+function buildCaptureCell(){
+ clearLevel();scene.background.set(0x55331f);scene.fog.color.set(0x6a3c22);scene.fog.near=38;scene.fog.far=118;groundFloor(0x302f29,90,110);addPrisonCityView();
+ box(world,[-8.7,1.7,0],[.7,3.6,18],M.stone);box(world,[8.7,1.7,0],[.7,3.6,18],M.stone);box(world,[0,1.7,9],[18,3.6,.7],M.stone);
+ // Gate starts open and slides shut during the capture cutscene.
+ introDoor=new THREE.Group();introDoor.position.set(0,0,-6.1);scene.add(introDoor);stageObjects.push(introDoor);
+ box(introDoor,[0,3.1,0],[13,.2,.22],M.iron);box(introDoor,[-6.4,1.55,0],[.25,3.1,.3],M.iron);box(introDoor,[6.4,1.55,0],[.25,3.1,.3],M.iron);for(let x=-6;x<=6;x+=.75)box(introDoor,[x,1.55,0],[.105,3.05,.12],M.iron);box(introDoor,[0,.15,0],[13,.18,.3],M.iron);
+ box(world,[-5,.45,3],[3.2,.45,2.2],M.wood2);for(let i=0;i<10;i++)box(world,[-6.2+(i%5)*.5,.7,2.4+Math.floor(i/5)*.65],[.43,.1,.22],M.rope);
+ for(let x of [-7,7]){const t=new THREE.Group();t.position.set(x,1.1,-2.8);addLevel(t);cylinder(t,[0,0,0],.12,.16,.7,M.wood2);const f=ball(t,[0,.55,0],.28,M.fire2);f.scale.y=1.5;const l=new THREE.PointLight(0xff6a22,1.3,7);l.position.y=.7;t.add(l)}
+ player.root.position.set(0,0,1);player.root.rotation.y=0;player.torso.rotation.x=.4;player.leftArm.rotation.x=.85;player.rightArm.rotation.x=.85;
+ introGuards=[];for(const x of [-1.5,1.5]){const r=makeHumanoid('guard',1.05);r.root.position.set(x,0,2.8);scene.add(r.root);introGuards.push(r)}
+ camera.position.set(0,4.7,7);camera.lookAt(0,1.2,-1);introDoorTarget=-4.7;
+}
+let introDoor=null,introDoorTarget=-4.7,introCellBuilt=false;
+function beginPlayableCell(){introActive=false;gameStarted=true;cameraYaw=0;cameraPitch=.27;document.querySelector('#cinematicCaption').style.opacity='0';document.querySelector('#cinematicTitle').style.opacity='0';document.querySelector('#cinematicFade').style.opacity='0';document.querySelector('#hud').style.display='block';buildStage(0);camera.position.set(0,3.45,8.8);camera.lookAt(0,1.25,1.2);setTip('Кликни по экрану и вращай камеру мышью. Найди лопату у правой стены.');}
+function updateIntro(dt,now){
+ introTime+=dt;const t=introTime;
+ // Living townspeople walking around the fiery streets.
+ for(let i=0;i<introPeople.length;i++){const r=introPeople[i],u=r.userData,ang=t*.72+u.phase;r.root.position.x=u.baseX+Math.cos(ang)*u.radius;r.root.position.z=u.baseZ+Math.sin(ang)*u.radius;r.root.rotation.y=Math.atan2(-Math.sin(ang),Math.cos(ang));animateRig(r,dt,true,t*1.4+i)}
+ if(introKing)animateRig(introKing,dt,false,t);
+ if(t<5){const a=t/5;const x=66-a*18;camera.position.lerp(new THREE.Vector3(x,61-a*8,54-a*15),1-Math.exp(-1.35*dt));camera.lookAt(0,0,-24);introTitle('КОРОЛЕВСТВО ОГНЯ');introCaption('Далеко от Моховой деревни стоит город, построенный из огня…');}
+ else if(t<9){const a=(t-5)/4;camera.position.lerp(new THREE.Vector3(30-a*14,53-a*23,34-a*37),1-Math.exp(-1.15*dt));camera.lookAt(0,5,-44);introTitle('СИЛА ЗАВИСИТ ОТ ЦВЕТА');introCaption('Чем краснее огненный житель — тем он сильнее. А над всеми возвышается король.');}
+ else if(t<14.2){const a=(t-9)/5.2;player.root.position.set(0,0,31-a*20);player.root.rotation.y=0;animateRig(player,dt,true,t*1.35);camera.position.lerp(new THREE.Vector3(8-a*5,7.5,player.root.position.z+10),1-Math.exp(-1.8*dt));camera.lookAt(player.root.position.x,1.2,player.root.position.z-2);introTitle('ЧУЖАК В ГОРОДЕ');introCaption('Я был обычным моховым путником. Я вошёл в город, не зная, что меня уже заметили…');}
+ else if(t<17.2){
+  player.root.position.set(0,0,11.0);player.root.rotation.y=0;player.torso.rotation.x=.35;player.leftArm.rotation.x=.92;player.rightArm.rotation.x=.92;player.attackTime=.28;player.attackType='punch';
+  for(let i=0;i<introGuards.length;i++){const r=introGuards[i],side=i===0?-1:1;r.root.position.x=THREE.MathUtils.damp(r.root.position.x,side*.85,4.5,dt);r.root.position.z=THREE.MathUtils.damp(r.root.position.z,10.6,4.5,dt);r.root.rotation.y=Math.atan2(-side*.85,-.4);animateRig(r,dt,true,t*1.45+i);r.leftArm.rotation.x=.95+Math.sin(t*8+i)*.12;r.rightArm.rotation.x=.95+Math.cos(t*8+i)*.12}
+  camera.position.lerp(new THREE.Vector3(6,5.2,20),1-Math.exp(-2*dt));camera.lookAt(0,1.2,10);introTitle('ЗАСАДА!');introCaption('Огненные стражники окружили меня. Я попытался вырваться, но они схватили меня…');
+ }
+ else if(t<20){
+  const a=(t-17.2)/2.8;player.root.position.set(0,0,11-a*5.5);player.root.rotation.y=0;player.torso.rotation.x=.55;player.leftArm.rotation.x=.72;player.rightArm.rotation.x=.72;player.leftLeg.rotation.x=Math.sin(t*8)*.25;player.rightLeg.rotation.x=-Math.sin(t*8)*.25;
+  for(let i=0;i<introGuards.length;i++){const r=introGuards[i],side=i===0?-1:1;r.root.position.set(side*.95,0,player.root.position.z+.35);r.root.rotation.y=0;animateRig(r,dt,true,t+i);r.leftArm.rotation.x=1.05;r.rightArm.rotation.x=1.05}
+  camera.position.lerp(new THREE.Vector3(5,4.4,player.root.position.z+8),1-Math.exp(-1.8*dt));camera.lookAt(0,1.3,player.root.position.z-1);if(t>19.35)document.querySelector('#cinematicFade').style.opacity=String(Math.min(1,(t-19.35)/.65));introTitle('ПЛЕННИК');introCaption('Они потащили меня через городскую тюрьму. Я не мог сопротивляться…');
+ }
+ else if(t<24.5){
+  if(!introCellBuilt){buildCaptureCell();introCellBuilt=true;}
+  const a=THREE.MathUtils.clamp((t-20)/2.3,0,1);player.root.position.z=1-a*2.0;player.torso.rotation.x=.5*(1-a);player.leftArm.rotation.x=.9*(1-a);player.rightArm.rotation.x=.9*(1-a);player.leftLeg.rotation.x=Math.sin(t*7)*.15;player.rightLeg.rotation.x=-Math.sin(t*7)*.15;
+  for(let i=0;i<introGuards.length;i++){const r=introGuards[i],side=i===0?-1:1;r.root.position.set(side*1.5,0,-6.45);r.root.rotation.y=Math.PI;animateRig(r,dt,false,t+i);r.leftArm.rotation.x=.92;r.rightArm.rotation.x=.92}
+  if(introDoor){introDoor.position.z=THREE.MathUtils.damp(introDoor.position.z,introDoorTarget,3.6,dt)}
+  camera.position.lerp(new THREE.Vector3(0,5.2,9),1-Math.exp(-1.7*dt));camera.lookAt(0,1.1,-1);introTitle('ТЮРЕМНАЯ КАМЕРА');introCaption(t<22.8?'Стражники втолкнули меня в клетку…':'ГРРР… Дверь захлопнулась. Теперь нужно найти способ сбежать.');
+ }
+ else {
+  if(t<25.4){document.querySelector('#cinematicFade').style.opacity='1';introTitle('');introCaption('');}
+  else{beginPlayableCell();introCellBuilt=false;}
+ }
+}
+// Start screen, then a fully animated cutscene. The sword is not created until the wooden prisoner's reward.
+player.weapon=null;swordOwned=false;swordDrawn=false;shovelOwned=false;knifeOwned=false;updateInventory();
+document.querySelector('#next').onclick=()=>{document.querySelector('#story').style.display='none';document.querySelector('#hud').style.display='none';introActive=true;introCellBuilt=false;buildIntroCinematic();};
+document.querySelector('#again').onclick=()=>location.reload();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+loop();
+</script>
+</body>
+</html>
