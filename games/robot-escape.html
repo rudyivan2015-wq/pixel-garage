@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101923">
+<title>ROBOT: ESCAPE</title>
+<style>
+:root{--panel:rgba(7,13,20,.84);--line:#7cd8e9;--gold:#ffcf70;--cyan:#6be7ff;--red:#ff6b60}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:#fff;font-family:Arial,Helvetica,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;outline:none;touch-action:none}
+button,select{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.panel{background:var(--panel);border:1px solid rgba(126,215,234,.5);border-radius:12px;box-shadow:0 9px 28px #0008;backdrop-filter:blur(8px)}
+#menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.14)),radial-gradient(ellipse at 50% 40%,transparent,#0008)}
+#menuCard{width:min(560px,94vw);padding:clamp(20px,4vw,36px);text-align:center;background:rgba(5,12,20,.84);border:1px solid #7dd2e2;border-radius:20px;box-shadow:0 15px 65px #000b;backdrop-filter:blur(10px)}
+#logo{margin:0;color:#d9f6ff;font-size:clamp(42px,8vw,82px);font-weight:1000;letter-spacing:clamp(2px,1vw,9px);line-height:.95;text-shadow:0 5px 0 #1b3c53,0 0 30px #4bd7ff88}
+#subtitle{margin:17px auto 23px;color:#c5d9e3;max-width:430px;line-height:1.55;font-size:clamp(14px,2vw,17px)}
+#playBtn{width:100%;padding:15px 20px;border:1px solid #d5faff;border-radius:11px;background:linear-gradient(#8cecff,#237caa);color:#06151e;font-size:21px;font-weight:1000;letter-spacing:2px;box-shadow:0 5px 0 #17415b,0 10px 24px #0008}
+#playBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #17415b}
+#languagePicker{position:fixed;z-index:25;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(4,12,18,.9);border:1px solid #78cbdc;border-radius:10px;font-size:12px;font-weight:900}
+#languagePicker select{min-height:36px;border:1px solid #78cbdc;border-radius:7px;background:#152630;color:#fff;padding:6px 8px}
+#hud{position:fixed;inset:0;z-index:5;display:none;pointer-events:none;text-shadow:0 2px 4px #000}
+#mission{position:absolute;top:14px;left:14px;max-width:min(460px,58vw);padding:11px 14px;font-size:14px;line-height:1.35}
+#mission small{display:block;color:#a8e9f2;font-size:10px;letter-spacing:1.7px;margin-bottom:4px}
+#abilities{position:absolute;right:14px;top:14px;padding:10px 12px;font-size:12px;line-height:1.6;color:#e3f7ff;text-align:right}
+#abilities b{color:#7eeaff}
+#prompt{position:absolute;left:50%;bottom:clamp(112px,14vh,145px);transform:translateX(-50%);display:none;padding:10px 15px;background:rgba(5,12,18,.94);border:1px solid #ffcf70;border-radius:10px;color:#fff1ca;font-size:14px;font-weight:900;white-space:nowrap}
+#toast{position:absolute;left:50%;top:19%;transform:translateX(-50%);display:none;max-width:88vw;padding:10px 15px;border:1px solid #80d8e6;border-radius:9px;background:#07121beF;text-align:center;font-size:14px}
+#caption{position:fixed;z-index:12;left:50%;bottom:5%;transform:translateX(-50%);width:min(920px,92vw);padding:13px 18px;border-radius:12px;background:linear-gradient(90deg,transparent,rgba(3,8,12,.9),transparent);font-size:clamp(15px,2.1vw,22px);font-weight:800;line-height:1.5;text-align:center;text-shadow:0 2px 8px #000;display:none;pointer-events:none}
+#fade{position:fixed;inset:0;z-index:15;background:#000;opacity:0;pointer-events:none}
+#endScreen{position:fixed;inset:0;z-index:22;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;background:radial-gradient(ellipse at center,#164255,#03080d 75%)}
+#endScreen h1{font-size:clamp(48px,10vw,100px);letter-spacing:8px;color:#c4f6ff;margin:0 0 12px;text-shadow:0 0 30px #52dfff}
+#endScreen p{max-width:620px;font-size:18px;line-height:1.5;color:#d5eaf0}
+#againBtn{padding:13px 27px;background:linear-gradient(#9cecff,#237caa);border:1px solid #d5faff;border-radius:10px;color:#06151e;font-weight:1000}
+#mobileControls{display:none;position:fixed;z-index:8;inset:0;pointer-events:none;touch-action:none}
+#mobileControls.active{display:block}
+#stickZone{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(15px,env(safe-area-inset-bottom));width:145px;height:145px;pointer-events:auto;touch-action:none}
+#stickBase{position:absolute;left:7px;bottom:7px;width:128px;height:128px;border:2px solid #d3f5ff99;border-radius:50%;background:radial-gradient(circle,rgba(62,161,185,.3),rgba(3,12,20,.8));box-shadow:0 5px 22px #0009}
+#stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(145deg,#dcfbff,#4d9db3);border:2px solid #e8fcff;box-shadow:0 4px 13px #0009;pointer-events:none}
+#stickLabel{position:absolute;left:0;right:0;bottom:-12px;text-align:center;font-size:10px;letter-spacing:1.5px;font-weight:900;text-shadow:0 2px 5px #000}
+#mobileButtons{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,65px);grid-template-rows:repeat(3,65px);gap:8px;pointer-events:auto}
+.mbtn{width:65px;height:65px;border-radius:50%;border:2px solid #e1fbff;background:linear-gradient(145deg,#72c8db,#20546e);color:#fff;font-size:10px;font-weight:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-shadow:0 2px 4px #0008;box-shadow:0 5px 16px #0009;touch-action:none}
+.mbtn .ico{font-size:21px;line-height:1}.mbtn.special{background:linear-gradient(145deg,#e7bd60,#8a551d);border-color:#ffe6a5}.mbtn.laser{background:linear-gradient(145deg,#e78576,#853b4b);border-color:#ffd0c9}.mbtn:active,.mbtn.pressed{transform:scale(.94);filter:brightness(1.2)}
+#cameraHint{position:absolute;right:10px;top:78px;max-width:135px;padding:7px 9px;border:1px solid #8ccfdf66;border-radius:8px;background:#06111aaa;font-size:9px;text-align:center;line-height:1.3}
+@media(max-width:700px){#mission{left:8px;top:8px;max-width:55vw;padding:8px 10px;font-size:11px}#mission small{font-size:9px}#abilities{right:8px;top:8px;padding:7px 8px;font-size:10px}#prompt{bottom:150px;font-size:12px}#caption{width:95vw;bottom:4%;font-size:14px;padding:10px 12px}#languagePicker{top:8px;right:8px;padding:6px 8px;font-size:10px}#languagePicker select{min-height:36px;font-size:11px}}
+@media(max-width:430px){#stickZone{width:125px;height:125px}#stickBase{width:112px;height:112px}#stickKnob{width:46px;height:46px}#mobileButtons{grid-template-columns:repeat(2,58px);grid-template-rows:repeat(3,58px);gap:7px}.mbtn{width:58px;height:58px;font-size:9px}.mbtn .ico{font-size:18px}#cameraHint{top:67px;max-width:110px}}
+</style>
+</head>
+<body>
+<div id="menu">
+ <div id="menuCard">
+  <h1 id="logo">ROBOT:<br>ESCAPE</h1>
+  <div id="subtitle">Ты создал робота. Он ожил, сбежал — и теперь ему предстоит найти свой настоящий дом.</div>
+  <button id="playBtn">НАЧАТЬ ИГРУ</button>
+ </div>
+</div>
+<div id="languagePicker"><span id="langLabel">ЯЗЫК</span><select id="langSelect"><option value="ru">🇷🇺 Русский</option><option value="uk">🇺🇦 Українська</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option></select></div>
+<div id="hud">
+ <div id="mission" class="panel"><small id="missionLabel">ТЕКУЩАЯ ЗАДАЧА</small><span id="missionText">Беги от создателя!</span></div>
+ <div id="abilities" class="panel"><b>G</b> — Удар по земле: <span id="slamText">ГОТОВ</span><br><b>L</b> — Лазер: <span id="laserText">ЗАБЛОКИРОВАН</span><br><b>SHIFT</b> — Красться · <b>E</b> — Действие<br><b>Мышь</b> — Поворот камеры (перетащи или кликни для захвата)</div>
+ <div id="prompt"></div><div id="toast"></div>
+</div>
+<div id="caption"></div><div id="fade"></div>
+<div id="mobileControls">
+ <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div><div id="stickLabel">ДВИЖЕНИЕ</div></div>
+ <div id="cameraHint">Проводи пальцем по правой части экрана, чтобы вращать камеру</div>
+ <div id="mobileButtons">
+  <button class="mbtn" id="jumpBtn"><span class="ico">↑</span><span>ПРЫЖОК</span></button>
+  <button class="mbtn" id="actionBtn"><span class="ico">E</span><span>ДЕЙСТВИЕ</span></button>
+  <button class="mbtn" id="sneakBtn"><span class="ico">◉</span><span>ТИХО</span></button>
+  <button class="mbtn special" id="slamBtn"><span class="ico">G</span><span>УДАР</span></button>
+  <button class="mbtn laser" id="laserBtn"><span class="ico">✦</span><span>ЛАЗЕР</span></button>
+ </div>
+</div>
+<div id="endScreen"><h1>НОВЫЙ ДОМ</h1><p>Ты нашёл город, где роботы похожи на тебя. Похоже, теперь ты не один.</p><button id="againBtn">ИГРАТЬ СНОВА</button></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+// ---------- LANGUAGE ----------
+const LANG={
+ru:{lang:'ЯЗЫК',play:'НАЧАТЬ ИГРУ',subtitle:'Ты создал робота. Он ожил, сбежал — и теперь ему предстоит найти свой настоящий дом.',mission:'ТЕКУЩАЯ ЗАДАЧА',city:'Убегай от создателя через большой город!',factory:'Проберись по фабрике. Крадущись на SHIFT, избегай взглядов рабочих.',yard:'Найди люк во дворе фабрики.',sewer:'Иди по узкому тоннелю до самого конца и открой люк клавишей E.',garage:'Подожди, пока создатель уйдёт. Затем возьми красный кристалл со стола.',crystal:'Подойди к красному кристаллу и нажми E.',door:'Разбей гаражные ворота сильным ударом G.',mountain:'Поднимись по горной тропе и найди отверстие на вершине.',hole:'Прыгни в отверстие на вершине горы!',startCaption:'В гараже человек собирал детали для нового робота…',assemble:'Он прикручивал детали, проверял провода и собирал корпус.',wake:'Вдруг глаза робота загорелись. Он пошевелился!',escape:'Робот спрыгнул со стола и бросился к выходу!',shock:'Создатель застыл от удивления и побежал следом!',chase:'Беги! Создатель не хочет отпускать своё творение.',caught:'Тебя поймали! Попробуй убежать снова.',police:'Полиция заметила тебя! Доберись до фабрики впереди.',factoryNight:'Внутри фабрики темно и тихо. Пока здесь никого нет…',factoryIntro:'Наступило утро. Рабочие пришли на фабрику.',workers:'Рабочие разговаривают и заняты своими делами. Не привлекай внимания.',guards:'Охранники перекрывают путь. Используй удар по земле, чтобы оглушить их.',hatch:'Ты нашёл старый люк. Нажми E, чтобы открыть его.',sewerIntro:'В тоннеле темно и сыро. Иди вперёд, не сворачивая с прохода.',openHatch:'Ты медленно приподнимаешь люк…',breakWall:'Стена тоннеля треснула! Вода несётся прямо на тебя!',wakeGarage:'Ты открываешь глаза. Это тот самый гараж…',creatorLine:'Попался? Больше не сбежишь.',waitCreator:'Создатель уходит наверх. Подожди немного…',takeCrystal:'Красный камень пульсирует на столе. Возьми его.',power:'Кристалл встроился в твою руку! Теперь доступен лазер — клавиша L.',smash:'Ворота разлетелись от удара!',climb:'Горы впереди. Поднимись по ступеням к отверстию.',fall:'Ты прыгаешь в темноту…',robotCity:'Ты просыпаешься в городе роботов.',help:'Незнакомый робот протягивает тебе руку.',end:'Ты нашёл город, где роботы похожи на тебя. Теперь ты не один.',interact:'E — ДЕЙСТВИЕ',needCrystal:'Сначала возьми красный кристалл.',cooldown:'Способность ещё перезаряжается.',slamReady:'ГОТОВ',laserLocked:'ЗАБЛОКИРОВАН',laserReady:'ГОТОВ',again:'ИГРАТЬ СНОВА'},
+uk:{lang:'МОВА',play:'ПОЧАТИ ГРУ',subtitle:'Ти створив робота. Він ожив, утік — і тепер має знайти свій справжній дім.',mission:'ПОТОЧНЕ ЗАВДАННЯ',city:'Тікай від творця через велике місто!',factory:'Проберися фабрикою. Крадіться на SHIFT та уникай поглядів робітників.',yard:'Знайди люк у дворі фабрики.',sewer:'Іди вузьким тунелем до кінця та відкрий люк клавішею E.',garage:'Зачекай, поки творець піде. Потім візьми червоний кристал зі столу.',crystal:'Підійди до червоного кристала й натисни E.',door:'Розбий ворота гаража сильним ударом G.',mountain:'Підіймися гірською стежкою та знайди отвір на вершині.',hole:'Стрибни в отвір на вершині гори!',startCaption:'У гаражі людина збирала деталі для нового робота…',assemble:'Він прикручував деталі, перевіряв дроти та збирав корпус.',wake:'Раптом очі робота засвітилися. Він ворухнувся!',escape:'Робот стрибнув зі столу й кинувся до виходу!',shock:'Творець завмер від подиву й побіг слідом!',chase:'Біжи! Творець не хоче відпускати своє створіння.',police:'Поліція помітила тебе! Дістанься фабрики попереду.',factoryNight:'Усередині фабрики темно й тихо. Здається, тут поки нікого немає…',factoryIntro:'Настав ранок. Робітники прийшли на фабрику.',workers:'Робітники розмовляють і зайняті справами. Не привертай уваги.',guards:'Охоронці перекривають шлях. Використай удар по землі, щоб оглушити їх.',hatch:'Ти знайшов старий люк. Натисни E, щоб відкрити його.',sewerIntro:'У тунелі темно й сиро. Іди вперед вузьким проходом.',openHatch:'Ти повільно піднімаєш люк…',breakWall:'Стіна тунелю тріснула! Вода мчить просто на тебе!',wakeGarage:'Ти розплющуєш очі. Це той самий гараж…',creatorLine:'Попався? Більше не втечеш.',waitCreator:'Творець іде нагору. Зачекай трохи…',takeCrystal:'Червоний камінь пульсує на столі. Візьми його.',power:'Кристал вбудувався в твою руку! Тепер доступний лазер — клавіша L.',smash:'Ворота розлетілися від удару!',climb:'Гори попереду. Підіймися сходами до отвору.',fall:'Ти стрибаєш у темряву…',robotCity:'Ти прокидаєшся в місті роботів.',help:'Незнайомий робот простягає тобі руку.',end:'Ти знайшов місто, де роботи схожі на тебе. Тепер ти не один.',interact:'E — ДІЯ',needCrystal:'Спочатку візьми червоний кристал.',cooldown:'Здібність ще перезаряджається.',slamReady:'ГОТОВО',laserLocked:'ЗАБЛОКОВАНО',laserReady:'ГОТОВО',again:'ГРАТИ ЗНОВУ'},
+en:{lang:'LANGUAGE',play:'START GAME',subtitle:'You built a robot. It came alive, escaped, and now it must find a place to call home.',mission:'CURRENT OBJECTIVE',city:'Escape your creator through the huge city!',factory:'Sneak through the factory. Hold SHIFT and stay out of the workers’ way.',yard:'Find the hatch in the factory yard.',sewer:'Follow the narrow tunnel to the end and open the hatch with E.',garage:'Wait for the creator to leave. Then take the red crystal from the workbench.',crystal:'Walk up to the red crystal and press E.',door:'Break the garage door with a powerful G slam.',mountain:'Climb the mountain path and find the opening at the top.',hole:'Jump into the opening at the mountain summit!',startCaption:'In a garage, a person was assembling parts for a new robot…',assemble:'He tightened parts, checked the wires, and finished the body.',wake:'Suddenly the robot’s eyes lit up. It moved!',escape:'The robot jumped off the workbench and rushed for the exit!',shock:'The creator froze in shock, then ran after it!',chase:'Run! Your creator does not want to let you go.',caught:'You were caught! Try escaping again.',police:'The police have spotted you! Reach the factory ahead.',factoryNight:'The factory is dark and quiet. Nobody seems to be here yet…',factoryIntro:'Morning came. The workers arrived at the factory.',workers:'Workers chat and do their jobs. Do not attract attention.',guards:'Guards block the way. Use the ground slam to stun them.',hatch:'You found an old hatch. Press E to open it.',sewerIntro:'The tunnel is dark and damp. Follow the narrow passage.',openHatch:'You slowly lift the hatch…',breakWall:'The tunnel wall cracks! Water rushes straight at you!',wakeGarage:'You open your eyes. It is the same garage…',creatorLine:'Caught you? You will not escape again.',waitCreator:'The creator goes upstairs. Wait a moment…',takeCrystal:'A red stone pulses on the workbench. Take it.',power:'The crystal attaches to your hand! Laser is now available — press L.',smash:'The garage door bursts open!',climb:'The mountains are ahead. Climb the steps to the opening.',fall:'You jump into the darkness…',robotCity:'You wake up in a city of robots.',help:'A stranger robot offers you a hand.',end:'You found a city where robots look like you. You are not alone now.',interact:'E — INTERACT',needCrystal:'Take the red crystal first.',cooldown:'Ability is still recharging.',slamReady:'READY',laserLocked:'LOCKED',laserReady:'READY',again:'PLAY AGAIN'},
+es:{lang:'IDIOMA',play:'EMPEZAR',subtitle:'Creaste un robot. Cobró vida, escapó y ahora debe encontrar un hogar.',mission:'OBJETIVO ACTUAL',city:'¡Escapa de tu creador atravesando la gran ciudad!',factory:'Escabúllete por la fábrica. Mantén SHIFT y evita a los trabajadores.',yard:'Encuentra la trampilla en el patio de la fábrica.',sewer:'Sigue el túnel estrecho hasta el final y abre la trampilla con E.',garage:'Espera a que el creador se marche. Después toma el cristal rojo.',crystal:'Acércate al cristal rojo y pulsa E.',door:'Rompe la puerta del garaje con el golpe G.',mountain:'Sube por el sendero de montaña y encuentra el agujero.',hole:'¡Salta al agujero de la cima!',startCaption:'En un garaje, una persona montaba las piezas de un robot nuevo…',assemble:'Apretó las piezas, revisó los cables y terminó el cuerpo.',wake:'¡Los ojos del robot se iluminaron de repente!',escape:'El robot saltó de la mesa y corrió hacia la salida.',shock:'El creador se quedó sorprendido y corrió tras él.',chase:'¡Corre! Tu creador no quiere dejarte escapar.',caught:'¡Te atraparon! Intenta escapar otra vez.',police:'¡La policía te ha visto! Llega a la fábrica.',factoryNight:'La fábrica está oscura y silenciosa. Todavía no hay nadie…',factoryIntro:'Llegó la mañana. Los trabajadores entraron en la fábrica.',workers:'Los trabajadores hablan y hacen sus tareas. No llames la atención.',guards:'Los guardias bloquean el camino. Usa el golpe al suelo para aturdirlos.',hatch:'Encontraste una trampilla. Pulsa E para abrirla.',sewerIntro:'El túnel está oscuro y húmedo. Sigue el pasaje estrecho.',openHatch:'Abres la trampilla lentamente…',breakWall:'¡La pared se agrieta! El agua viene hacia ti.',wakeGarage:'Abres los ojos. Es el mismo garaje…',creatorLine:'¿Te pillé? No volverás a escapar.',waitCreator:'El creador sube las escaleras. Espera un poco…',takeCrystal:'Una piedra roja pulsa sobre la mesa. Cógela.',power:'¡El cristal se une a tu mano! El láser ya está disponible con L.',smash:'¡La puerta del garaje se rompe!',climb:'Las montañas están delante. Sube hasta el agujero.',fall:'Saltas a la oscuridad…',robotCity:'Despiertas en una ciudad de robots.',help:'Un robot desconocido te ofrece la mano.',end:'Encontraste una ciudad llena de robots como tú. Ya no estás solo.',interact:'E — ACCIÓN',needCrystal:'Primero recoge el cristal rojo.',cooldown:'La habilidad aún se está recargando.',slamReady:'LISTO',laserLocked:'BLOQUEADO',laserReady:'LISTO',again:'JUGAR OTRA VEZ'}
+};
+let language='ru';try{const s=localStorage.getItem('robotEscapeLang');if(LANG[s])language=s}catch(_){}
+const tr=k=>LANG[language][k]??LANG.en[k]??k;
+const langSelect=document.querySelector('#langSelect');langSelect.value=language;
+langSelect.addEventListener('change',()=>{language=langSelect.value;try{localStorage.setItem('robotEscapeLang',language)}catch(_){}applyLang()});
+function applyLang(){document.querySelector('#langLabel').textContent=tr('lang');document.querySelector('#playBtn').textContent=tr('play');document.querySelector('#subtitle').textContent=tr('subtitle');document.querySelector('#missionLabel').textContent=tr('mission');document.querySelector('#againBtn').textContent=tr('again');const ui={ru:['ДВИЖЕНИЕ','ПРЫЖОК','ДЕЙСТВИЕ','ТИХО','УДАР','ЛАЗЕР','Проведи пальцем справа, чтобы вращать камеру','Удар по земле','Красться','Зажми ЛКМ или кликни для захвата мыши — камера'],uk:['РУХ','СТРИБОК','ДІЯ','ТИХО','УДАР','ЛАЗЕР','Проведи пальцем праворуч, щоб обертати камеру','Удар по землі','Крастися','Затисни ЛКМ або клацни для захоплення миші — камера'],en:['MOVE','JUMP','ACTION','SNEAK','SLAM','LASER','Swipe on the right to rotate the camera','Ground slam','Sneak','Hold left mouse or click to capture the mouse — camera'],es:['MOVER','SALTAR','ACCIÓN','SIGILO','GOLPE','LÁSER','Desliza a la derecha para girar la cámara','Golpe al suelo','Sigilo','Mantén el clic o haz clic para capturar el ratón — cámara']}[language];document.querySelector('#stickLabel').textContent=ui[0];document.querySelector('#jumpBtn span:last-child').textContent=ui[1];document.querySelector('#actionBtn span:last-child').textContent=ui[2];document.querySelector('#sneakBtn span:last-child').textContent=ui[3];document.querySelector('#slamBtn span:last-child').textContent=ui[4];document.querySelector('#laserBtn span:last-child').textContent=ui[5];document.querySelector('#cameraHint').textContent=ui[6];document.querySelector('#abilities').innerHTML='<b>G</b> — '+ui[7]+': <span id="slamText">'+(slamCooldown>0?slamCooldown.toFixed(1)+'s':tr('slamReady'))+'</span><br><b>L</b> — '+ui[5]+': <span id="laserText">'+(!laserUnlocked?tr('laserLocked'):(laserCooldown>0?laserCooldown.toFixed(1)+'s':tr('laserReady')))+'</span><br><b>SHIFT</b> — '+ui[8]+' · <b>E</b> — '+ui[2]+'<br><span style="opacity:.78;font-size:10px">'+ui[9]+'</span>';if(currentMission)document.querySelector('#missionText').textContent=tr(currentMission);if(currentCaption)showCaption(currentCaption);}
+
+// ---------- THREE.JS WORLD ----------
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x121c25);scene.fog=new THREE.Fog(0x121c25,75,240);
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,420);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
+const hemiLight=new THREE.HemisphereLight(0xc9e6f4,0x29323a,1.35);scene.add(hemiLight);
+const sun=new THREE.DirectionalLight(0xffe6c6,2.1);sun.position.set(-35,70,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const world=new THREE.Group();scene.add(world);
+const clock=new THREE.Clock();
+const mats={
+ concrete:new THREE.MeshStandardMaterial({color:0x565e63,roughness:.92}),asphalt:new THREE.MeshStandardMaterial({color:0x242c32,roughness:.95}),sidewalk:new THREE.MeshStandardMaterial({color:0x777d7b,roughness:.9}),wall:new THREE.MeshStandardMaterial({color:0x7d7770,roughness:.88}),brick:new THREE.MeshStandardMaterial({color:0x805a4e,roughness:.9}),metal:new THREE.MeshStandardMaterial({color:0x56636b,metalness:.7,roughness:.4}),darkMetal:new THREE.MeshStandardMaterial({color:0x202c35,metalness:.55,roughness:.5}),glass:new THREE.MeshStandardMaterial({color:0x4b879d,metalness:.3,roughness:.22,emissive:0x173b4a,emissiveIntensity:.3}),yellow:new THREE.MeshStandardMaterial({color:0xd9aa45,roughness:.65}),red:new THREE.MeshStandardMaterial({color:0x9c302d,roughness:.7}),blue:new THREE.MeshStandardMaterial({color:0x356f9e,roughness:.65}),green:new THREE.MeshStandardMaterial({color:0x476d55,roughness:.85}),wood:new THREE.MeshStandardMaterial({color:0x6a4b32,roughness:.85}),white:new THREE.MeshStandardMaterial({color:0xd4dce0,roughness:.55}),black:new THREE.MeshStandardMaterial({color:0x101719,roughness:.85}),skin:new THREE.MeshStandardMaterial({color:0xc38d6c,roughness:.8}),hair:new THREE.MeshStandardMaterial({color:0x30251f,roughness:.9}),robot:new THREE.MeshStandardMaterial({color:0xe6edf4,metalness:.48,roughness:.3}),robotDark:new THREE.MeshStandardMaterial({color:0x121d2c,metalness:.62,roughness:.34}),robotFriendShell:new THREE.MeshStandardMaterial({color:0xb8e6e5,metalness:.42,roughness:.34}),cyan:new THREE.MeshStandardMaterial({color:0x65eaff,emissive:0x28c9ff,emissiveIntensity:1.85,metalness:.18,roughness:.22}),redGlow:new THREE.MeshStandardMaterial({color:0xff3229,emissive:0xff1a10,emissiveIntensity:1.8,roughness:.25}),toxic:new THREE.MeshStandardMaterial({color:0x537a83,metalness:.35,roughness:.4}),rock:new THREE.MeshStandardMaterial({color:0x4d565d,roughness:1}),mountain:new THREE.MeshStandardMaterial({color:0x3f515b,roughness:1}),grass:new THREE.MeshStandardMaterial({color:0x405e4e,roughness:1}),floorBlue:new THREE.MeshStandardMaterial({color:0x1d5262,roughness:.8})
+};
+let colliders=[],surfaces=[],actors=[],workers=[],guards=[],pursuers=[],particles=[],interactables=[],decorLights=[],factoryLampTargets=[];
+let factoryMorningShown=false,factoryDawn=0;
+let player=null,creator=null,crystal=null,garageDoor=null,garageDoorSlats=[],hatch=null,laserUnlocked=false,slamCooldown=0,laserCooldown=0,introParts=[];
+const ROBOT_RUN_SPEED=7.3; // Shared running speed for the robot, creator and police.
+let cityCivilians=[],floodSpawnTimer=0;
+let stage='menu',gameStarted=false,stageTime=0,missionTimer=0,currentMission='',currentCaption='',captionTimer=0,promptAction=null,promptLabel='',toastTimer=0,fadeValue=0,policeCaptionShown=false;
+let cameraYaw=0,cameraPitch=.27,cameraDistance=8.5,mouseDown=false,lastMX=0,lastMY=0;
+let input={forward:false,back:false,left:false,right:false,sneak:false,jump:false,action:false,slam:false,laser:false};
+let jumpQueued=false,actionQueued=false,slamQueued=false,laserQueued=false,playerFootTimer=0,playerAction=null;
+
+function box(parent,pos,size,material,solid=false){const m=new THREE.Mesh(new THREE.BoxGeometry(size[0],size[1],size[2]),material);m.position.set(pos[0],pos[1],pos[2]);m.castShadow=true;m.receiveShadow=true;parent.add(m);if(solid){const collider={minX:pos[0]-size[0]/2,maxX:pos[0]+size[0]/2,minZ:pos[2]-size[2]/2,maxZ:pos[2]+size[2]/2,minY:pos[1]-size[1]/2,maxY:pos[1]+size[1]/2};colliders.push(collider);m.userData.colliderRef=collider;m.userData.cameraBlocker=true;}return m;}
+const chamferGeometryCache=new Map();
+function armorGeometry(w,h,d,bevel=.055){
+ const key=[w,h,d,bevel].map(v=>v.toFixed(3)).join(':');
+ if(chamferGeometryCache.has(key))return chamferGeometryCache.get(key);
+ const c=Math.min(bevel,w*.22,h*.22,d*.22),s=new THREE.Shape();
+ s.moveTo(-w/2+c,-h/2);s.lineTo(w/2-c,-h/2);s.lineTo(w/2,-h/2+c);s.lineTo(w/2,h/2-c);s.lineTo(w/2-c,h/2);s.lineTo(-w/2+c,h/2);s.lineTo(-w/2,h/2-c);s.lineTo(-w/2,-h/2+c);s.closePath();
+ const depth=Math.max(.04,d-2*c);
+ const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:c*.42,bevelThickness:c*.65,curveSegments:1});
+ g.translate(0,0,-depth/2);g.computeVertexNormals();chamferGeometryCache.set(key,g);return g;
+}
+function armorBox(parent,pos,size,material,bevel=.055){const m=new THREE.Mesh(armorGeometry(size[0],size[1],size[2],bevel),material);m.position.set(pos[0],pos[1],pos[2]);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function partSphere(parent,pos,r,material,segments=12){const m=new THREE.Mesh(new THREE.SphereGeometry(r,segments,10),material);m.position.set(pos[0],pos[1],pos[2]);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function partCylinder(parent,pos,rTop,rBottom,height,material,segments=10,rotX=0){const m=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,height,segments),material);m.position.set(pos[0],pos[1],pos[2]);m.rotation.x=rotX;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+
+function cylinder(parent,x,y,z,rt,rb,h,material,segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function floor(x,z,w,d,y=0,material=mats.concrete){const m=box(world,[x,y-.12,z],[w,.24,d],material,false);surfaces.push({x,z,w,d,y});return m;}
+function addWall(x,z,w,d,h=4,y=h/2,material=mats.wall){return box(world,[x,y,z],[w,h,d],material,true)}
+function pointLight(parent,pos,color,intensity=1.2,range=18){const l=new THREE.PointLight(color,intensity,range);l.position.set(...pos);parent.add(l);decorLights.push(l);return l;}
+function makeTextureLabel(text,bg='#26343b',fg='#ffffff'){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,512,128);x.fillStyle=fg;x.font='bold 54px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(text,256,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t});}
+function label(parent,text,pos,width=3,height=.7,bg='#26343b',fg='#fff'){const m=new THREE.Mesh(new THREE.PlaneGeometry(width,height),makeTextureLabel(text,bg,fg));m.position.set(...pos);parent.add(m);return m;}
+function clearWorld(){while(world.children.length){const o=world.children[0];world.remove(o);if(o.geometry)o.geometry.dispose();}colliders=[];surfaces=[];actors=[];workers=[];guards=[];pursuers=[];particles=[];interactables=[];decorLights=[];factoryLampTargets=[];factoryMorningShown=false;factoryDawn=0;hemiLight.intensity=1.35;sun.intensity=2.1;sun.color.set(0xffe6c6);creator=null;crystal=null;garageDoor=null;garageDoorSlats=[];hatch=null;introParts=[];cityCivilians=[];}
+function makeActor(kind,scale=1){
+ const root=new THREE.Group();root.scale.setScalar(scale);
+ const robot=kind==='robot'||kind==='robotFriend';
+ const friend=kind==='robotFriend';
+ const humanColors={creator:[0x344b5c,0x263542,0xc58b67,0x29221e],worker:[0x32708b,0x243b53,0xc89170,0x342820],guard:[0x253442,0x1d2b3a,0xc08d70,0x171d26],police:[0x173b6d,0x122a4e,0xc58e6d,0x17233c]};
+ const hc=humanColors[kind]||humanColors.worker;
+ const shell=friend?mats.robotFriendShell:mats.robot;
+ const bodyMat=robot?shell:new THREE.MeshStandardMaterial({color:hc[0],roughness:.58,metalness:.12});
+ const legMat=robot?mats.robotDark:new THREE.MeshStandardMaterial({color:hc[1],roughness:.7});
+ const skinMat=robot?shell:new THREE.MeshStandardMaterial({color:hc[2],roughness:.76});
+ const hairMat=robot?mats.robotDark:new THREE.MeshStandardMaterial({color:hc[3],roughness:.86});
+ const accent=friend?mats.cyan:mats.cyan;
+
+ // Torso is a pivot group so the whole chest armour moves naturally while walking and punching.
+ const body=new THREE.Group();body.position.set(0,1.32,0);root.add(body);
+ if(robot){
+  armorBox(body,[0,0,0],[.98,1.02,.64],shell,.105);
+  armorBox(body,[0,.04,-.335],[.78,.78,.13],shell,.085);
+  armorBox(body,[0,.02,-.414],[.58,.58,.055],mats.robotDark,.065);
+  const chest=armorBox(body,[0,.02,-.451],[.39,.38,.045],accent,.055);
+  armorBox(body,[-.39,-.06,-.34],[.14,.57,.17],mats.robotDark,.035);
+  armorBox(body,[.39,-.06,-.34],[.14,.57,.17],mats.robotDark,.035);
+  armorBox(body,[0,.52,-.03],[.52,.17,.57],mats.robotDark,.045);
+  armorBox(body,[0,.52,-.11],[.37,.09,.46],shell,.03);
+  // Waist ring and segmented lower torso.
+  armorBox(body,[0,-.53,0],[.76,.18,.55],mats.robotDark,.045);
+  armorBox(body,[0,-.64,-.02],[.64,.18,.5],shell,.045);
+  for(const x of [-.26,.26])armorBox(body,[x,-.24,-.43],[.075,.24,.035],mats.cyan,.02);
+  body.userData.chest=chest;
+ }else{
+  armorBox(body,[0,0,0],[.83,1.03,.54],bodyMat,.075);
+  armorBox(body,[0,.02,-.292],[.68,.78,.075],legMat,.045);
+  // Work jacket / uniform details, pockets, seams and belt.
+  armorBox(body,[0,.51,-.31],[.82,.16,.11],bodyMat,.025);
+  armorBox(body,[0,-.48,-.31],[.77,.16,.1],mats.darkMetal,.025);
+  armorBox(body,[-.23,-.08,-.344],[.19,.25,.045],bodyMat,.018);
+  armorBox(body,[.23,-.08,-.344],[.19,.25,.045],bodyMat,.018);
+  armorBox(body,[0,.02,-.34],[.035,.66,.025],mats.yellow,.012);
+  body.userData.chest=body.children[2];
+ }
+ const chest=body.userData.chest;
+
+ // Neck and articulated helmet/head.
+ const neck=partCylinder(root,[0,1.91,0],.17,.19,.22,robot?mats.robotDark:skinMat,10);
+ const head=new THREE.Group();head.position.set(0,2.18,0);root.add(head);
+ if(robot){
+  // White angular helmet, inset black face screen and cyan eyes, matching the game icon.
+  armorBox(head,[0,0,0],[1.02,.86,.82],shell,.13);
+  armorBox(head,[0,-.045,-.424],[.82,.56,.075],mats.robotDark,.09);
+  armorBox(head,[-.22,.045,-.473],[.25,.145,.035],mats.cyan,.025).rotation.z=.12;
+  armorBox(head,[.22,.045,-.473],[.25,.145,.035],mats.cyan,.025).rotation.z=-.12;
+  armorBox(head,[0,-.245,-.473],[.2,.035,.025],mats.cyan,.01);
+  // Ear modules and small blue status lights on each side.
+  for(const side of [-1,1]){
+   armorBox(head,[side*.55,-.045,0],[.2,.53,.61],mats.robotDark,.055);
+   armorBox(head,[side*.635,-.045,-.015],[.09,.34,.39],mats.cyan,.025);
+   armorBox(head,[side*.31,.49,.02],[.095,.26,.095],mats.robotDark,.025);
+   partSphere(head,[side*.31,.635,.02],.085,mats.cyan,10);
+  }
+  armorBox(head,[0,.39,.02],[.42,.12,.43],shell,.035);
+ }else{
+  armorBox(head,[0,0,0],[.78,.81,.72],skinMat,.085);
+  // ears, nose, eyes and mouth are visible from the front of the side-on characters.
+  for(const side of [-1,1]){
+   partSphere(head,[side*.405,-.015,-.015],.115,skinMat,10);
+   armorBox(head,[side*.16,.07,-.371],[.105,.105,.035],mats.black,.015);
+   armorBox(head,[side*.16,.092,-.395],[.035,.035,.018],mats.white,.008);
+  }
+  armorBox(head,[0,-.045,-.402],[.075,.1,.045],skinMat,.018);
+  armorBox(head,[0,-.205,-.378],[.17,.035,.025],mats.black,.01);
+  if(kind==='creator'){
+   // Short dark hair and a small beard/stubble line; workman look.
+   armorBox(head,[0,.345,.015],[.8,.22,.74],hairMat,.065);
+   armorBox(head,[0,.245,-.36],[.74,.12,.1],hairMat,.025);
+   armorBox(head,[0,-.275,-.355],[.43,.13,.07],hairMat,.025);
+  }else if(kind==='worker'){
+   // Yellow safety helmet with a front brim.
+   armorBox(head,[0,.4,.015],[.88,.18,.79],mats.yellow,.06);
+   armorBox(head,[0,.31,-.27],[.92,.075,.29],mats.yellow,.025);
+   armorBox(head,[0,.5,.0],[.45,.05,.44],mats.darkMetal,.02);
+  }else if(kind==='guard'||kind==='police'){
+   armorBox(head,[0,.4,.015],[.88,.18,.79],mats.darkMetal,.055);
+   armorBox(head,[0,.31,-.28],[.92,.08,.28],kind==='police'?mats.blue:mats.robotDark,.025);
+   if(kind==='police'){
+    armorBox(head,[0,.43,-.405],[.32,.13,.035],mats.yellow,.018);
+    armorBox(head,[0,.17,-.41],[.26,.09,.035],mats.blue,.016);
+   }
+  }
+ }
+
+ // Shoulders and arms use separate upper-arm, elbow and forearm pivots.
+ const leftArm=new THREE.Group(),rightArm=new THREE.Group();
+ leftArm.position.set(-.59,1.73,0);rightArm.position.set(.59,1.73,0);root.add(leftArm,rightArm);
+ const armParts=[];
+ for(const [side,a] of [[-1,leftArm],[1,rightArm]]){
+  if(robot){
+   partSphere(a,[0,0,0],.245,mats.robotDark,10);
+   armorBox(a,[side*.035,-.22,0],[.47,.56,.48],shell,.075);
+   armorBox(a,[side*.04,-.2,-.25],[.34,.4,.08],shell,.045);
+   armorBox(a,[0,-.4,0],[.24,.15,.25],mats.robotDark,.035);
+  }else{
+   partSphere(a,[0,0,0],.205,bodyMat,10);
+   armorBox(a,[0,-.23,0],[.4,.56,.42],bodyMat,.065);
+   armorBox(a,[side*.11,-.19,-.22],[.12,.34,.035],kind==='guard'||kind==='police'?mats.yellow:legMat,.02);
+  }
+  const forearm=new THREE.Group();forearm.position.set(0,-.47,0);a.add(forearm);
+  partSphere(forearm,[0,0,0],robot?.17:.15,robot?mats.robotDark:skinMat,10);
+  if(robot){
+   armorBox(forearm,[0,-.22,0],[.42,.47,.43],shell,.065);
+   armorBox(forearm,[0,-.2,-.232],[.31,.31,.045],shell,.025);
+   armorBox(forearm,[0,-.48,-.04],[.44,.29,.45],mats.robotDark,.055);
+   armorBox(forearm,[0,-.48,-.28],[.24,.12,.035],mats.cyan,.018);
+  }else{
+   armorBox(forearm,[0,-.22,0],[.36,.45,.38],bodyMat,.06);
+   partSphere(forearm,[0,-.48,-.035],.16,skinMat,10);
+  }
+  armParts.push(forearm);
+ }
+ const leftForearm=armParts[0],rightForearm=armParts[1];
+
+ // Hip, knee, shin and boot are independent so the stride bends at the knees instead of sliding.
+ const leftLeg=new THREE.Group(),rightLeg=new THREE.Group();leftLeg.position.set(-.26,.82,0);rightLeg.position.set(.26,.82,0);root.add(leftLeg,rightLeg);
+ const legParts=[];
+ for(const [side,l] of [[-1,leftLeg],[1,rightLeg]]){
+  if(robot){
+   partSphere(l,[0,0,0],.19,mats.robotDark,10);
+   armorBox(l,[0,-.22,0],[.43,.51,.47],shell,.065);
+   armorBox(l,[side*.035,-.22,-.245],[.29,.34,.045],shell,.028);
+  }else{
+   partSphere(l,[0,0,0],.17,legMat,10);
+   armorBox(l,[0,-.23,0],[.38,.52,.42],legMat,.06);
+  }
+  const shin=new THREE.Group();shin.position.set(0,-.31,0);l.add(shin);
+  partSphere(shin,[0,0,0],.15,robot?mats.robotDark:legMat,10);
+  armorBox(shin,[0,-.23,0],[robot?.4:.35,.51,robot?.43:.38],robot?shell:legMat,.06);
+  if(robot){
+   armorBox(shin,[0,-.2,-.225],[.27,.31,.04],shell,.025);
+   armorBox(shin,[0,-.4,-.13],[.47,.2,.61],mats.robotDark,.055);
+   armorBox(shin,[0,-.36,-.445],[.25,.065,.025],mats.cyan,.012);
+  }else{
+   armorBox(shin,[0,-.4,-.1],[.43,.18,.55],mats.black,.04);
+   armorBox(shin,[0,-.03,-.21],[.26,.1,.035],mats.yellow,.015);
+  }
+  legParts.push(shin);
+ }
+ const leftShin=legParts[0],rightShin=legParts[1];
+ let handCrystal=null;
+ if(robot){handCrystal=armorBox(rightForearm,[0,-.51,-.31],[.16,.16,.07],mats.robotDark,.02);handCrystal.visible=false;}
+ const actor={kind,root,body,head,leftArm,rightArm,leftForearm,rightForearm,leftLeg,rightLeg,leftShin,rightShin,chest,handCrystal,neck,walk:0,attack:0,stunned:0,disabled:false,phase:Math.random()*5,patrol:0,alive:true,vx:0,vy:0,vz:0,grounded:true};
+ root.userData.actor=actor;return actor;
+}
+function addActor(actor,pos,rot=0){actor.root.position.set(pos[0],pos[1],pos[2]);actor.root.rotation.y=rot;world.add(actor.root);actors.push(actor);return actor;}
+function yawForDirection(dx,dz){return Math.atan2(-dx,-dz);}
+function dampAngle(current,target,lambda,dt){const diff=Math.atan2(Math.sin(target-current),Math.cos(target-current));return current+diff*(1-Math.exp(-lambda*dt));}
+function animateActor(a,dt,moving,sneak=false){
+ if(!a)return;
+ const gaitSpeed=moving?(sneak?7.2:10.8):1.6;
+ a.walk+=dt*gaitSpeed;
+ const phase=a.walk,s=Math.sin(phase),c=Math.cos(phase*2);
+ const stride=moving?(sneak?.22:.48):0;
+ const lift=moving?Math.max(0,Math.cos(phase))*.5:0;
+ // Alternating hip swing and knee compression create a clear heel-to-toe run cycle.
+ a.leftLeg.rotation.x=s*stride;
+ a.rightLeg.rotation.x=-s*stride;
+ a.leftShin.rotation.x=moving?Math.max(0,-s)*.78:0;
+ a.rightShin.rotation.x=moving?Math.max(0,s)*.78:0;
+ a.leftArm.rotation.x=-s*stride*.92;
+ a.rightArm.rotation.x=s*stride*.92;
+ a.leftForearm.rotation.x=moving?-.12+Math.max(0,-s)*.42:0;
+ a.rightForearm.rotation.x=moving?-.12+Math.max(0,s)*.42:0;
+ a.leftArm.rotation.z=moving?-.035:0;
+ a.rightArm.rotation.z=moving?.035:0;
+ a.leftLeg.rotation.z=moving?Math.sin(phase)*.025:0;
+ a.rightLeg.rotation.z=-a.leftLeg.rotation.z;
+ a.body.position.y=1.32+(moving?Math.abs(c)*.055:Math.sin(phase)*.008);
+ a.body.rotation.x=moving?(sneak?-.025:-.085):0;
+ a.body.rotation.z=moving?Math.sin(phase)*.025:Math.sin(phase)*.006;
+ a.head.rotation.x=moving?.035+Math.sin(phase*2)*.012:Math.sin(phase)*.006;
+ a.head.rotation.y=moving?-Math.sin(phase)*.025:0;
+ a.head.rotation.z=moving?-Math.sin(phase)*.018:0;
+ if(a.stunned>0){a.stunned=Math.max(0,a.stunned-dt);a.body.rotation.z=Math.sin(a.stunned*10)*.22;a.head.rotation.z=.2;}
+ else if(a.stunned<=0){a.body.rotation.z=moving?Math.sin(phase)*.025:0;}
+}
+function setMission(key){currentMission=key;document.querySelector('#missionText').textContent=tr(key);}
+function showCaption(key,duration=4){currentCaption=key;captionTimer=key?duration:0;const e=document.querySelector('#caption');e.textContent=key?tr(key):'';e.style.display=key?'block':'none';}
+function showToast(key,duration=3){const e=document.querySelector('#toast');e.textContent=tr(key);e.style.display='block';toastTimer=duration;}
+function setPrompt(label,fn){promptLabel=label;promptAction=fn;const p=document.querySelector('#prompt');p.textContent=label;p.style.display=label?'block':'none';}
+function updateAbilities(){document.querySelector('#slamText').textContent=slamCooldown>0?slamCooldown.toFixed(1)+'s':tr('slamReady');document.querySelector('#laserText').textContent=!laserUnlocked?tr('laserLocked'):(laserCooldown>0?laserCooldown.toFixed(1)+'s':tr('laserReady'));}
+function setFade(v){fadeValue=THREE.MathUtils.clamp(v,0,1);document.querySelector('#fade').style.opacity=String(fadeValue);}
+
+// ---------- SIMPLE PROCEDURAL SOUND ----------
+let audio=null,master=null,ambient=null,ambienceMode='';
+function initAudio(){if(audio)return;try{audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=.45;master.connect(audio.destination);}catch(_){}}
+function tone(freq,dur=0.12,type='sine',gain=.08,slide=0){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,freq+slide),audio.currentTime+dur);g.gain.setValueAtTime(gain,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(master);o.start();o.stop(audio.currentTime+dur+.02);}
+function noiseBurst(dur=.18,gain=.06,filter=700){if(!audio)return;const n=Math.floor(audio.sampleRate*dur),b=audio.createBuffer(1,n,audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=filter;g.gain.value=gain;src.connect(f);f.connect(g);g.connect(master);src.start();}
+function stopAmbient(){if(ambient){try{ambient.gain.gain.setTargetAtTime(0,audio.currentTime,.3);setTimeout(()=>{try{ambient.osc.stop();ambient.osc2.stop()}catch(_){}},900)}catch(_){}ambient=null;}ambienceMode='';}
+function startAmbient(mode){if(!audio||ambienceMode===mode)return;stopAmbient();ambienceMode=mode;const o=audio.createOscillator(),o2=audio.createOscillator(),g=audio.createGain(),filter=audio.createBiquadFilter();o.type='sawtooth';o.frequency.value=mode==='factory'?53:mode==='sewer'?38:mode==='robotCity'?110:mode==='garage'?72:mode==='mountains'?45:88;o2.type='triangle';o2.frequency.value=o.frequency.value*1.47;filter.type='lowpass';filter.frequency.value=mode==='city'?420:mode==='factory'?240:mode==='sewer'?170:650;g.gain.value=mode==='city'?.024:.018;o.connect(filter);o2.connect(filter);filter.connect(g);g.connect(master);o.start();o2.start();ambient={osc:o,osc2:o2,gain:g};}
+let voiceNoiseTimer=0;function ambientChatter(dt){if(ambienceMode!=='city'&&ambienceMode!=='factory')return;voiceNoiseTimer-=dt;if(voiceNoiseTimer<=0){voiceNoiseTimer=6+Math.random()*7;const f=150+Math.random()*140;tone(f,.17,'triangle',.012,Math.random()*100-40);tone(f*1.6,.12,'sine',.009,Math.random()*60-30);}}
+function doFootstep(){noiseBurst(.08,.035,350);tone(70,.07,'sine',.018,-15)}
+
+// ---------- WORLD BUILDERS ----------
+function addBuilding(x,z,w,d,h,color=0x46525b){const mat=new THREE.MeshStandardMaterial({color,roughness:.88});box(world,[x,h/2,z],[w,h,d],mat,true);box(world,[x,h+.18,z],[w+.35,.36,d+.35],mats.darkMetal);
+ const faceZ=z-d/2-.04;for(let y=2.2;y<h-1;y+=3.1){for(let xx=x-w/2+1.3;xx<x+w/2-1;xx+=2.2){box(world,[xx,y,faceZ],[1.05,1.25,.08],mats.glass)}}}
+function addStreetLamp(x,z){const pole=box(world,[x,3.3,z],[.18,6.6,.18],mats.darkMetal);box(world,[x,6.5,z-0.7],[.18,.16,1.4],mats.darkMetal);const light=pointLight(world,[x,6.25,z-.8],0xffd49a,1.6,20);box(world,[x,6.25,z-.8],[.48,.15,.4],mats.yellow)}
+function createGarage(interior=true){
+ floor(0,0,20,20,0,mats.concrete);addWall(-10,0,.35,20,5,2.5,mats.wall);addWall(10,0,.35,20,5,2.5,mats.wall);addWall(0,-10,20,.35,5,2.5,mats.wall);
+ // rear staircase and upper landing
+ for(let i=0;i<7;i++){const x=5.0+i*.55,z=-7.4+i*.58,y=.18+i*.36;box(world,[x,y,z],[1.35,.35,2.1],mats.concrete,true);surfaces.push({x,z,w:1.35,d:2.1,y:y+.175});}
+ box(world,[8,2.75,-3.3],[4,.3,5],mats.concrete,true);surfaces.push({x:8,z:-3.3,w:4,d:5,y:2.9});box(world,[8,3.15,-3.0],[3.1,.35,2.0],mats.wood);box(world,[8,3.4,-3.55],[1.0,.22,.75],mats.white);
+ // ceiling beams and lights
+ for(let x=-7;x<=7;x+=4)box(world,[x,4.7,0],[.16,.25,19],mats.darkMetal);
+ pointLight(world,[0,4.2,0],0xffd29b,2.2,24);box(world,[0,4.32,0],[2.5,.1,.6],mats.yellow);
+ // workbench with small tools
+ box(world,[-3,1.05,-1],[5,.32,2.2],mats.wood,true);for(const x of [-4.7,-1.3])for(const z of [-1.7,-.3])box(world,[x,.5,z],[.18,1,.18],mats.darkMetal,true);
+ for(let i=0;i<4;i++){box(world,[-4.5+i*.9,1.27,-1.65],[.42,.18,.2],i===2?mats.red:mats.metal);}
+ box(world,[2,2.15,-7],[3,.25,.3],mats.darkMetal);label(world,'GARAGE',[2,2.55,-6.82],2.2,.42);
+ // Large front shutter at z=8, with a walkable path behind it.
+ garageDoor=box(world,[0,2.35,8],[6.8,4.7,.45],mats.darkMetal,true);for(let y=.4;y<4.4;y+=.55)garageDoorSlats.push(box(world,[0,y,7.74],[6.5,.07,.08],mats.metal));
+ if(!interior){addWall(-10,0,.35,20,5,2.5,mats.wall);}
+}
+function buildIntroGarage(){clearWorld();scene.background.set(0x231c17);scene.fog=new THREE.Fog(0x231c17,28,95);createGarage(true);player=makeActor('robot',.72);player.root.position.set(0,1.35,-1);player.root.visible=false;world.add(player.root);creator=makeActor('creator',1);creator.root.position.set(1.2,0,-3.5);world.add(creator.root);
+ // Separate unfinished parts hover over the bench, then snap onto the robot during the assembly animation.
+ introParts=[];for(const [x,y,z,sz,ma] of [[-4.3,2.0,-1,.42,mats.robotDark],[1.8,2.4,-1,.48,mats.robot],[.2,2.8,-1,.38,mats.robotDark],[-2.9,2.55,-1,.35,mats.cyan],[1.2,1.9,-1,.3,mats.robot]]){const part=box(world,[x,y,z],[sz,sz,sz],ma);introParts.push({mesh:part,home:new THREE.Vector3(x,y,z),target:new THREE.Vector3(0,2.3,-1)});}
+ cameraYaw=-.58;cameraPitch=.34;cameraDistance=12.5;camera.position.set(7.5,7.2,9.5);camera.lookAt(0,1.35,-1);startAmbient('garage');}
+function buildCity(){clearWorld();stage='city';stageTime=0;scene.background.set(0x141d2a);scene.fog=new THREE.Fog(0x141d2a,90,270);floor(0,-65,22,190,0,mats.asphalt);floor(-12,-65,3,190,0,mats.sidewalk);floor(12,-65,3,190,0,mats.sidewalk);
+ // Hundreds of metres of city blocks continue into the distance.
+ const colors=[0x35414a,0x4d555e,0x58514d,0x3b4c58,0x66564d,0x34454e];
+ for(let z=25;z>-165;z-=18){for(const side of [-1,1]){const x=side*(20+Math.random()*7),w=10+Math.random()*7,d=13+Math.random()*7,h=12+Math.random()*26;addBuilding(x,z+Math.random()*5,w,d,h,colors[Math.floor(Math.random()*colors.length)]);}}
+ for(let z=20;z>-150;z-=23){addStreetLamp(-12,z);addStreetLamp(12,z+8);}
+ // parked vehicles, benches, street signs
+ for(let i=0;i<8;i++){const x=i%2?9:-9,z=10-i*18;const car=box(world,[x,.65,z],[2.5,1.1,4.4],i%2?mats.blue:mats.red,true);box(world,[x,.95,z-.2],[2.2,.55,2],mats.glass);}
+ for(let z=8;z>-130;z-=31){const sign=box(world,[-8,2,z],[.18,4,.18],mats.darkMetal);box(world,[-8.9,3.3,z],[1.8,.7,.15],mats.blue);}
+ // far skyline silhouette gives a large-world horizon
+ for(let i=0;i<20;i++){const x=-95+i*10,z=-175-Math.random()*25,h=30+Math.random()*35;box(world,[x,h/2,z],[8,h,8],mats.darkMetal);}
+ for(let i=0;i<8;i++){const a=makeActor('worker',.9);const x=(i%2?7:-7),z=18-Math.floor(i/2)*34;addActor(a,[x,0,z]);cityCivilians.push({actor:a,x,z,phase:i*1.6});}
+ player=makeActor('robot',1);addActor(player,[0,0,26]);creator=makeActor('creator',1);addActor(creator,[0,0,39],Math.PI);pursuers=[{actor:creator,speed:ROBOT_RUN_SPEED,stun:0}];
+ // A marked patrol car stays on the rear shoulder; officers appear behind the player and run after them.
+ const cruiser=box(world,[8,.72,52],[3.1,1.35,5.4],mats.blue,true);box(world,[8,1.18,51.7],[2.65,.62,2.4],mats.glass);
+ for(const x of [6.9,9.1]){cylinder(world,x,.42,50.1,.42,.42,.22,mats.darkMetal,12);cylinder(world,x,.42,53.8,.42,.42,.22,mats.darkMetal,12);}
+ box(world,[7.35,1.48,52],[.55,.18,.28],mats.red);box(world,[8.65,1.48,52],[.55,.18,.28],mats.cyan);
+ pointLight(world,[7.35,1.65,52],0xff3030,1.4,8);pointLight(world,[8.65,1.65,52],0x277dff,1.4,8);
+ const p1=makeActor('police',1);addActor(p1,[-3,0,47]);p1.root.visible=false;
+ const p2=makeActor('police',1);addActor(p2,[3,0,49]);p2.root.visible=false;
+ pursuers.push({actor:p1,speed:ROBOT_RUN_SPEED,stun:0,delayed:7,spawnBehind:true,offsetX:-2.7,spawned:false},{actor:p2,speed:ROBOT_RUN_SPEED,stun:0,delayed:10,spawnBehind:true,offsetX:2.7,spawned:false});
+ addBuilding(0,-159,28,10,14,0x39464d);box(world,[0,2,-153],[7,4,.45],mats.darkMetal);label(world,'FACTORY',[0,4.45,-152.72],5,.85);
+ cameraYaw=0;cameraPitch=.23;cameraDistance=8.5;policeCaptionShown=false;setMission('city');showCaption('chase',5);startAmbient('city');
+}
+function buildFactory(){
+ clearWorld();stage='factory';stageTime=0;scene.background.set(0x080d16);scene.fog=new THREE.Fog(0x080d16,18,125);
+ hemiLight.intensity=.08;sun.intensity=.12;sun.color.set(0x66748c);
+ floor(0,0,52,88,0,mats.concrete);addWall(-26,0,.4,88,8,4,mats.wall);addWall(26,0,.4,88,8,4,mats.wall);addWall(0,-44,52,.4,8,4,mats.wall);addWall(0,44,52,.4,8,4,mats.wall);
+ // At first the enormous factory is almost completely dark and empty.
+ for(let x=-22;x<=22;x+=11)box(world,[x,7.7,0],[.24,.3,86],mats.darkMetal);
+ for(let z=35;z>=-35;z-=12){pointLight(world,[0,7,z],0xffe1b4,2.2,24);box(world,[0,7.5,z],[3,.16,.65],mats.white);}
+ for(const x of [-17,17])for(let z of [22,3,-17]){box(world,[x,2.1,z],[5,4.2,6],mats.darkMetal,true);cylinder(world,x,4.5,z,1.1,1.1,1.2,mats.metal);box(world,[x,4.3,z-3.1],[4,.3,.3],mats.yellow);}
+ for(const x of [-8,8]){box(world,[x,.75,-2],[2.4,1.5,42],mats.robotDark,true);for(let z=-20;z<20;z+=2)box(world,[x,1.53,z],[2.35,.08,.22],mats.metal);}
+ // NPCs are placed in the scene but remain hidden until dawn.
+ for(let i=0;i<7;i++){const a=makeActor('worker',.92);const x=(i%2?10:-10),z=25-Math.floor(i/2)*13;addActor(a,[x,0,z]);a.root.visible=false;workers.push({actor:a,x,z,phase:i*1.7,range:2.5,speed:.7});}
+ for(const [x,z] of [[-5,-23],[5,-29]]){const a=makeActor('guard',1.04);addActor(a,[x,0,z]);a.root.visible=false;guards.push({actor:a,x,z,phase:Math.random()*4,stunned:0,defeated:false,alert:false});}
+ box(world,[0,2,-42],[7,4,.35],mats.darkMetal,true);label(world,'EXIT',[0,4.35,-41.78],3,.7);
+ player=makeActor('robot',1);addActor(player,[0,0,36]);cameraYaw=0;cameraPitch=.24;cameraDistance=8;
+ factoryLampTargets=decorLights.map(light=>({light,base:light.intensity}));for(const q of factoryLampTargets)q.light.intensity=.08;
+ factoryMorningShown=false;factoryDawn=0;setMission('factory');showCaption('factoryNight',3.4);startAmbient('factory');
+}
+function buildYard(){clearWorld();stage='yard';stageTime=0;scene.background.set(0x71899a);scene.fog=new THREE.Fog(0x71899a,90,230);floor(0,0,90,105,0,mats.grass);box(world,[0,2,-51],[90,4,.5],mats.darkMetal,true);box(world,[-45,2,0],[.5,4,105],mats.darkMetal,true);box(world,[45,2,0],[.5,4,105],mats.darkMetal,true);addBuilding(0,48,42,12,16,0x505c60);
+ for(let i=0;i<12;i++){const x=-30+(i%6)*12,z=26-Math.floor(i/6)*40;box(world,[x,1.2,z],[3.3,2.4,3.3],i%2?mats.wood:mats.darkMetal,true);}
+ for(let i=0;i<10;i++){const tree=box(world,[-38+i*8,.0,-15+(i%3)*9],[.7,3,.7],mats.wood);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.2,0),mats.green);crown.position.set(-38+i*8,4,-15+(i%3)*9);world.add(crown);}
+ // hatch on the ground, clearly visible with yellow painted rim
+ hatch=new THREE.Group();hatch.position.set(13,.03,-28);world.add(hatch);const rim=new THREE.Mesh(new THREE.TorusGeometry(1.5,.13,8,24),mats.yellow);rim.rotation.x=-Math.PI/2;hatch.add(rim);const cover=box(hatch,[0,.17,0],[2.7,.22,2.7],mats.metal,false);hatch.userData.cover=cover;box(hatch,[.85,.35,.2],[.35,.15,.5],mats.yellow);
+ label(world,'HATCH',[13,1.7,-28],2,.45,'#2c473d','#f8e9a5');player=makeActor('robot',1);addActor(player,[0,0,37]);cameraYaw=0;cameraPitch=.22;cameraDistance=8;setMission('yard');showCaption('hatch');startAmbient('city');
+}
+function tunnelCorridor(ax,az,bx,bz,width=3.7,trimStart=0,trimEnd=0){
+ const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),ux=dx/(len||1),uz=dz/(len||1),cx=(ax+bx)/2,cz=(az+bz)/2,h=3.5,th=.32;
+ const along=Math.max(2,len-trimStart-trimEnd),mx=ax+ux*(trimStart+along/2),mz=az+uz*(trimStart+along/2);
+ const horizontal=Math.abs(dx)>Math.abs(dz);
+ if(horizontal){floor(cx,cz,len,width,0,mats.concrete);addWall(mx,mz-width/2-th/2,along,th,h,h/2,mats.wall);addWall(mx,mz+width/2+th/2,along,th,h,h/2,mats.wall);const roof=box(world,[cx,h,cz],[len,.24,width],mats.darkMetal);roof.userData.cameraBlocker=true;}
+ else{floor(cx,cz,width,len,0,mats.concrete);addWall(mx-width/2-th/2,mz,th,along,h,h/2,mats.wall);addWall(mx+width/2+th/2,mz,th,along,h,h/2,mats.wall);const roof=box(world,[cx,h,cz],[width,.24,len],mats.darkMetal);roof.userData.cameraBlocker=true;}
+ const count=Math.max(2,Math.floor(along/5));for(let i=0;i<count;i++){const t=trimStart+(i+.5)*along/count,px=ax+ux*t,pz=az+uz*t;pointLight(world,[px,3.0,pz],0x83aeb8,.52,8);}
+}
+function tunnelJunction(x,z,openings){
+ const size=6.8,h=3.5,th=.32;floor(x,z,size,size,0,mats.concrete);const roof=box(world,[x,h,z],[size,.24,size],mats.darkMetal);roof.userData.cameraBlocker=true;
+ if(!openings.includes('E'))addWall(x+size/2+th/2,z,th,size,h,h/2,mats.wall);
+ if(!openings.includes('W'))addWall(x-size/2-th/2,z,th,size,h,h/2,mats.wall);
+ if(!openings.includes('N'))addWall(x,z+size/2+th/2,size,th,h,h/2,mats.wall);
+ if(!openings.includes('S'))addWall(x,z-size/2-th/2,size,th,h,h/2,mats.wall);
+ pointLight(world,[x,3.0,z],0x86b9c9,.7,10);
+}
+function buildSewer(){
+ clearWorld();stage='sewer';stageTime=0;scene.background.set(0x0b141a);scene.fog=new THREE.Fog(0x0b141a,18,95);
+ // A continuous narrow zig-zag: each turn has a small open junction room.
+ tunnelCorridor(0,5,0,-22,3.7,0,3.5);
+ tunnelCorridor(0,-22,-17,-22,3.7,3.5,3.5);
+ tunnelCorridor(-17,-22,-17,-47,3.7,3.5,3.5);
+ tunnelCorridor(-17,-47,0,-47,3.7,3.5,3.5);
+ tunnelCorridor(0,-47,0,-75,3.7,3.5,3.5);
+ tunnelJunction(0,-22,['N','W']);tunnelJunction(-17,-22,['E','S']);tunnelJunction(-17,-47,['N','E']);tunnelJunction(0,-47,['W','S']);
+ // Final chamber and a visible, solid hatch door. It can be opened from just inside the tunnel.
+ tunnelJunction(0,-75,['N','S']);
+ const door=box(world,[0,1.72,-78.42],[5.35,3.25,.34],mats.metal,true);hatch={userData:{cover:door}};
+ box(world,[-2.85,1.75,-78.42],[.55,3.5,.5],mats.darkMetal);box(world,[2.85,1.75,-78.42],[.55,3.5,.5],mats.darkMetal);box(world,[0,3.42,-78.42],[6.2,.36,.5],mats.darkMetal);
+ label(world,'HATCH',[0,2.5,-78.19],2.7,.58,'#273b43','#ffe39a');
+ // Damp pipes, wall cables and puddles reinforce the narrow underground feel.
+ for(const [x,z,len] of [[1.38,-9,24],[-15.62,-34.5,22],[1.38,-61,24]])cylinder(world,x,3.02,z,.09,.09,len,mats.metal,8).rotation.x=Math.PI/2;
+ for(const [x,z] of [[0,-14],[-4,-22],[-13,-22],[-17,-30],[-17,-42],[-12,-47],[-4,-47],[0,-58],[0,-68],[0,-74]]){const p=new THREE.Mesh(new THREE.CircleGeometry(.48,16),new THREE.MeshStandardMaterial({color:0x274c56,transparent:true,opacity:.58,roughness:.2}));p.rotation.x=-Math.PI/2;p.position.set(x,.015,z);world.add(p);}
+ player=makeActor('robot',1);addActor(player,[0,0,4]);cameraYaw=0;cameraPitch=.17;cameraDistance=4.8;setMission('sewer');showCaption('sewerIntro');startAmbient('sewer');
+}
+function buildCaptureGarage(){
+ clearWorld();stage='captureGarage';stageTime=0;captureTimer=0;creatorLineDone=false;creatorLeaving=false;creatorSleepTimer=0;creatorSleeping=false;
+ scene.background.set(0x211c18);scene.fog=new THREE.Fog(0x211c18,28,95);createGarage(true);
+ player=makeActor('robot',1);addActor(player,[0,0,3]);player.root.rotation.x=1.25;player.root.position.y=.12;
+ player.leftArm.rotation.x=.72;player.rightArm.rotation.x=.72;player.leftLeg.rotation.x=-.22;player.rightLeg.rotation.x=.22;player.head.rotation.x=-.28;
+ creator=makeActor('creator',1);addActor(creator,[2.3,0,-5],Math.PI);
+ camera.position.set(0,3.8,8.5);camera.lookAt(0,1.0,1.3);setMission('garage');showCaption('wakeGarage',4.2);tone(190,.16,'sine',.035,90);startAmbient('garage');
+}
+function buildGarageCrystal(){clearWorld();stage='garageCrystal';stageTime=0;scene.background.set(0x211c18);scene.fog=new THREE.Fog(0x211c18,30,110);createGarage(true);player=makeActor('robot',1);addActor(player,[0,0,3]); // creator has gone upstairs and is no longer visible
+ crystal=new THREE.Group();crystal.position.set(-3,1.65,-1);world.add(crystal);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.55,0),mats.redGlow);gem.rotation.z=.2;crystal.add(gem);const glow=new THREE.PointLight(0xff2118,2.8,8);glow.position.y=.2;crystal.add(glow);crystal.userData.gem=gem;
+ cameraYaw=0;cameraPitch=.23;cameraDistance=8;setMission('crystal');showCaption('');startAmbient('garage');
+}
+function buildMountains(){clearWorld();stage='mountains';stageTime=0;scene.background.set(0x91b3c6);scene.fog=new THREE.Fog(0x91b3c6,110,300);floor(0,-34,120,150,0,mats.grass);
+ // garage entrance recedes behind the robot and a clear trail leads to the mountain.
+ box(world,[0,2,38],[18,4,.8],mats.wall);box(world,[-9,2,30],[.5,4,16],mats.wall);box(world,[9,2,30],[.5,4,16],mats.wall);for(let z=20;z>-10;z-=5)box(world,[0,.04,z],[6,.08,2.8],mats.sidewalk);
+ // distant layered mountain silhouettes
+ for(let i=0;i<11;i++){const x=-75+i*15,z=-70-Math.random()*22,h=22+Math.random()*28;const m=new THREE.Mesh(new THREE.ConeGeometry(10+Math.random()*8,h,5),mats.mountain);m.position.set(x,h/2,z);m.rotation.y=Math.random();world.add(m)}
+ // Stair-like rocky trail climbs the central mountain. Each tread is broad enough to stand on.
+ for(let i=0;i<11;i++){const z=10-i*6.4,y=.75+i*.92;const w=10-i*.28;box(world,[0,y-.38,z],[w,.76,7.0],mats.rock,false);surfaces.push({x:0,z,w,d:7.0,y:y});for(const side of [-1,1]){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1.1,0),mats.mountain);rock.position.set(side*(w/2+1),y+.2,z);rock.scale.set(1,1.3,1.4);world.add(rock)}}
+ // Summit platform and a dark opening
+ box(world,[0,10.15,-62],[12,1.0,12],mats.rock,false);surfaces.push({x:0,z:-62,w:12,d:12,y:10.65});const rim=new THREE.Mesh(new THREE.TorusGeometry(1.75,.28,8,24),mats.yellow);rim.rotation.x=-Math.PI/2;rim.position.set(0,10.72,-62);world.add(rim);const hole=new THREE.Mesh(new THREE.CircleGeometry(1.53,28),new THREE.MeshBasicMaterial({color:0x03070b}));hole.rotation.x=-Math.PI/2;hole.position.set(0,10.7,-62);world.add(hole);pointLight(world,[0,12,-62],0x65b7d5,.7,9);
+ // rocks and sparse shrubs around the route
+ for(let i=0;i<24;i++){const x=(Math.random()-.5)*68,z=18-Math.random()*104;if(Math.abs(x)<8&&z<-3&&z>-68)continue;const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.8+Math.random()*1.7,0),mats.rock);r.position.set(x,.6,z);r.scale.y=.7+Math.random();world.add(r)}
+ player=makeActor('robot',1);addActor(player,[0,0,16]);cameraYaw=0;cameraPitch=.22;cameraDistance=8;setMission('mountain');startAmbient('mountains');
+}
+function buildRobotCity(){clearWorld();stage='robotCity';stageTime=0;scene.background.set(0x1a4657);scene.fog=new THREE.Fog(0x1a4657,80,240);floor(0,0,150,150,0,mats.floorBlue);
+ const palette=[0x28586d,0x3b7080,0x35546a,0x527f89];for(let z=-60;z<=60;z+=25){for(let x=-65;x<=65;x+=26){if(Math.abs(x)<14&&Math.abs(z)<18)continue;const h=18+Math.random()*35;addBuilding(x,z,11+Math.random()*4,12,h,palette[Math.floor(Math.random()*palette.length)]);}}
+ for(let x=-40;x<=40;x+=12){const l=pointLight(world,[x,8,-8],0x5ddcff,1.2,28);box(world,[x,8,-8],[.5,.3,.5],mats.cyan)}
+ // robot citizens stand around a wide welcoming plaza
+ for(const [x,z] of [[-12,-4],[14,-7],[-18,9],[20,12],[-4,-15]]){const a=makeActor('robotFriend',.94);addActor(a,[x,0,z]);workers.push({actor:a,x,z,phase:Math.random()*5,range:1,speed:.2});}
+ player=makeActor('robot',1);addActor(player,[0,0,0]);player.root.rotation.x=1.35;creator=makeActor('robotFriend',1);addActor(creator,[6,0,-1],-Math.PI/2);camera.position.set(0,5,10);camera.lookAt(0,1,0);startAmbient('robotCity');showCaption('robotCity');}
+
+// ---------- GAMEPLAY ----------
+function supportY(x,z,currentY){let best=0;for(const s of surfaces){if(Math.abs(x-s.x)<=s.w/2-.05&&Math.abs(z-s.z)<=s.d/2-.05&&s.y<=currentY+.95&&s.y>=best)best=s.y;}return best;}
+function blocked(x,z,y){const r=.38;for(const b of colliders){if(y+2.25<b.minY||y>b.maxY+.1)continue;if(x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ)return true;}return false;}
+function movePlayer(dt){if(!player)return;if(jumpQueued){jumpQueued=false;if(player.grounded){player.vy=9.2;player.grounded=false;tone(210,.08,'sine',.025,110);}}const sneak=input.sneak;let f=(input.forward?1:0)-(input.back?1:0),s=(input.right?1:0)-(input.left?1:0);let moving=Math.hypot(f,s)>0.08;if(moving){const len=Math.hypot(f,s);f/=len;s/=len;const sy=Math.sin(cameraYaw),cy=Math.cos(cameraYaw);const dx=sy*f+cy*s,dz=-cy*f+sy*s;const speed=sneak?3.05:ROBOT_RUN_SPEED;const targetX=dx*speed,targetZ=dz*speed;player.vx=THREE.MathUtils.damp(player.vx,targetX,13,dt);player.vz=THREE.MathUtils.damp(player.vz,targetZ,13,dt);const yaw=yawForDirection(dx,dz);player.root.rotation.y=dampAngle(player.root.rotation.y,yaw,15,dt);}else{player.vx=THREE.MathUtils.damp(player.vx,0,14,dt);player.vz=THREE.MathUtils.damp(player.vz,0,14,dt)}
+ const oldX=player.root.position.x,oldZ=player.root.position.z,oldY=player.root.position.y;let nx=oldX+player.vx*dt,nz=oldZ+player.vz*dt;if(!blocked(nx,oldZ,oldY))player.root.position.x=nx;else player.vx=0;if(!blocked(player.root.position.x,nz,oldY))player.root.position.z=nz;else player.vz=0;
+ player.vy-=22*dt;let ny=oldY+player.vy*dt;const floorY=supportY(player.root.position.x,player.root.position.z,Math.max(oldY,ny));if(player.vy<=0&&ny<=floorY+.04){ny=floorY;player.vy=0;player.grounded=true;}else player.grounded=false;player.root.position.y=ny;
+ if(player.root.position.y<-12){player.root.position.set(0,supportY(0,0,0),stage==='sewer'?5:10);player.vx=player.vz=player.vy=0;showToast('sewerIntro',2)}
+ animateActor(player,dt,moving&&Math.hypot(player.vx,player.vz)>.35,sneak);
+ if(moving&&player.grounded){playerFootTimer-=dt;if(playerFootTimer<=0){doFootstep();playerFootTimer=sneak?.48:.31;}}
+}
+function distance(a,b){return Math.hypot(a.root.position.x-b.root.position.x,a.root.position.z-b.root.position.z)}
+function moveNPC(entry,dt,target=null){const a=entry.actor;if(!a||entry.stunned>0||a.disabled)return;let tx,tz,speed=entry.speed||1;if(target){tx=target.root.position.x-a.root.position.x;tz=target.root.position.z-a.root.position.z;const len=Math.hypot(tx,tz)||1;tx/=len;tz/=len;}else{entry.phase+=dt*(entry.speed||.6);tx=Math.sin(entry.phase)*.35;tz=Math.cos(entry.phase)*.25;}
+ a.root.position.x+=tx*speed*dt;a.root.position.z+=tz*speed*dt;if(Math.hypot(tx,tz)>.05)a.root.rotation.y=yawForDirection(tx,tz);animateActor(a,dt,Math.hypot(tx,tz)>.1,false);}
+let chaseRestarting=false;
+function restartCityChase(){
+ if(chaseRestarting)return;
+ chaseRestarting=true;
+ input={forward:false,back:false,left:false,right:false,sneak:false,jump:false,action:false,slam:false,laser:false};
+ jumpQueued=actionQueued=slamQueued=laserQueued=false;
+ mouseDown=false;releaseStickForRespawn();
+ setPrompt('',null);setFade(1);tone(95,.42,'sawtooth',.09,-65);
+ setTimeout(()=>{
+  buildCity();cameraYaw=0;cameraPitch=.23;cameraDistance=8.5;
+  setFade(0);showCaption('chase',3.2);showToast('caught',2.2);chaseRestarting=false;
+ },650);
+}
+function releaseStickForRespawn(){
+ const k=document.querySelector('#stickKnob');if(k){k.style.left='50%';k.style.top='50%';}
+ stickId=null;cameraId=null;
+}
+function updateCity(dt){
+ if(chaseRestarting)return;
+ stageTime+=dt;
+ for(const c of cityCivilians){c.phase+=dt*.45;c.actor.root.position.x=c.x+Math.sin(c.phase)*1.5;c.actor.root.position.z=c.z+Math.cos(c.phase)*1.2;c.actor.root.rotation.y=yawForDirection(Math.cos(c.phase),-Math.sin(c.phase));animateActor(c.actor,dt,true);}
+ for(let i=0;i<pursuers.length;i++){
+  const p=pursuers[i];if(p.delayed&&stageTime<p.delayed)continue;
+  if(p.delayed&&!p.spawned){if(p.spawnBehind){p.actor.root.position.set(p.offsetX,0,player.root.position.z+15+i*2.5);p.actor.root.rotation.y=Math.PI;}p.actor.root.visible=true;p.spawned=true;tone(720,.16,'square',.035,-160);tone(520,.2,'square',.025,110);}
+  if(p.stun>0){p.stun-=dt;continue;}
+  moveNPC({actor:p.actor,speed:p.speed},dt,player);
+  if(distance(p.actor,player)<1.55&&Math.abs(p.actor.root.position.y-player.root.position.y)<1.4){restartCityChase();return;}
+ }
+ if(stageTime>13&&pursuers.length>1&&!policeCaptionShown){policeCaptionShown=true;showCaption('police',5);}
+ if(player.root.position.z<-151){buildFactory();}
+}
+function updateFactory(dt){
+ stageTime+=dt;
+ factoryDawn=THREE.MathUtils.clamp((stageTime-3.0)/4.8,0,1);
+ const nightColor=new THREE.Color(0x080d16),morningColor=new THREE.Color(0x8c9da1);
+ scene.background.copy(nightColor).lerp(morningColor,factoryDawn);if(scene.fog)scene.fog.color.copy(scene.background);
+ hemiLight.intensity=THREE.MathUtils.lerp(.08,1.35,factoryDawn);sun.intensity=THREE.MathUtils.lerp(.12,2.1,factoryDawn);sun.color.set(0xffe6c6).lerp(new THREE.Color(0x899aa7),1-factoryDawn);
+ for(const q of factoryLampTargets)q.light.intensity=q.base*(.08+.68*factoryDawn);
+ if(factoryDawn>=.98&&!factoryMorningShown){factoryMorningShown=true;for(const w of workers)w.actor.root.visible=true;for(const g of guards)g.actor.root.visible=true;showCaption('factoryIntro',4.2);}
+ if(!factoryMorningShown)return;
+ for(const w of workers){w.phase+=dt*w.speed;w.actor.root.position.x=w.x+Math.sin(w.phase)*w.range;w.actor.root.position.z=w.z+Math.cos(w.phase*.7)*.8;w.actor.root.rotation.y=yawForDirection(Math.cos(w.phase),-Math.sin(w.phase*.7)*.8);animateActor(w.actor,dt,true,false);}
+ let remaining=0,nearestGuard=null,nearestDistance=99;for(const g of guards){if(g.defeated)continue;remaining++;const d=distance(g.actor,player);if(d<nearestDistance){nearestDistance=d;nearestGuard=g;}if(g.stunned>0){g.stunned-=dt;g.actor.stunned=g.stunned;g.actor.root.position.x+=g.knockX*dt;g.actor.root.position.z+=g.knockZ*dt;continue;}const detect=input.sneak?3.4:8.5;if(d<detect){g.alert=true;moveNPC({actor:g.actor,speed:4.1},dt,player);if(d<1.6)showToast('guards',1);}else{g.phase+=dt*.55;g.actor.root.position.x=g.x+Math.sin(g.phase)*2;g.actor.root.position.z=g.z+Math.cos(g.phase)*1.5;g.actor.root.rotation.y=Math.sin(g.phase);animateActor(g.actor,dt,true,false);}}
+ if(nearestGuard&&nearestDistance<2.8)setPrompt('E — STUN GUARD',()=>meleeGuard(nearestGuard));
+ else if(player.root.position.z<-38){if(remaining===0)setPrompt('E — EXIT FACTORY',()=>buildYard());else setPrompt('',null)}else setPrompt('',null);
+ if(actionQueued){actionQueued=false;if(nearestGuard&&nearestDistance<2.8)meleeGuard(nearestGuard);else if(remaining===0&&player.root.position.z<-38)buildYard();}
+}
+function meleeGuard(g){if(!g||g.defeated)return;g.defeated=true;g.stunned=4;g.actor.disabled=true;g.actor.stunned=4;g.actor.root.rotation.x=-.75;const dx=g.actor.root.position.x-player.root.position.x,dz=g.actor.root.position.z-player.root.position.z,dd=Math.hypot(dx,dz)||1;g.actor.root.position.x+=dx/dd*1.2;g.actor.root.position.z+=dz/dd*1.2;playerAction={type:'punch',timer:.55};tone(120,.14,'sine',.09,-50);noiseBurst(.14,.08,500);showToast('guards',1.2);}
+
+function updatePrompt(){if(!player){setPrompt('',null);return}let nearest=null,dist=99;for(const item of interactables){if(!item.active)continue;const d=Math.hypot(player.root.position.x-item.pos[0],player.root.position.z-item.pos[2]);if(d<item.range&&d<dist){nearest=item;dist=d;}}if(stage==='garageCrystal'&&crystal){const d=Math.hypot(player.root.position.x-crystal.position.x,player.root.position.z-crystal.position.z);if(d<2.6){nearest={label:'E — TAKE CRYSTAL',fn:takeCrystal};dist=d;}}
+ if(stage==='yard'&&hatch){const d=Math.hypot(player.root.position.x-13,player.root.position.z+28);if(d<3.2){nearest={label:'E — OPEN HATCH',fn:()=>{startHatchOpen()}};dist=d;}}
+ if(stage==='sewer'&&player.root.position.z<-71&&player.root.position.z>-78&&Math.abs(player.root.position.x)<2.25){nearest={label:'E — OPEN END HATCH',fn:startFlood};}
+ if(stage==='factory'&&player.root.position.z<-38){const allDown=guards.every(g=>g.defeated);if(allDown)nearest={label:'E — EXIT FACTORY',fn:buildYard};}
+ if(stage==='garageCrystal'&&player.root.position.z>5&&player.root.position.z<9){nearest={label:'G — BREAK GARAGE DOOR',fn:()=>doSlam()};}
+ if(nearest)setPrompt(nearest.label,nearest.fn);else setPrompt('',null);
+}
+function slam(){if(slamCooldown>0){showToast('cooldown',1.2);return;}slamCooldown=30;playerAction={type:'slam',timer:1.0};tone(52,.55,'sawtooth',.16,-28);noiseBurst(.34,.14,220);const center=player.root.position;const ring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.16,8,36),new THREE.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:.9}));ring.rotation.x=-Math.PI/2;ring.position.set(center.x,.16,center.z);world.add(ring);particles.push({mesh:ring,life:.8,expand:true});for(const a of actors){if(a===player||!a.root.visible||a.disabled)continue;const dx=a.root.position.x-center.x,dz=a.root.position.z-center.z,d=Math.hypot(dx,dz);if(d>.15&&d<8){a.root.position.x+=dx/d*2;a.root.position.z+=dz/d*2;a.stunned=Math.max(a.stunned,2.4);a.body.rotation.z=Math.sign(dx)*.45;}}
+ for(const g of guards){if(g.defeated)continue;const dx=g.actor.root.position.x-center.x,dz=g.actor.root.position.z-center.z,d=Math.hypot(dx,dz);if(d<8){g.stunned=5.5;g.knockX=(dx/(d||1))*2;g.knockZ=(dz/(d||1))*2;g.alert=false;g.defeated=true;g.actor.disabled=true;g.actor.stunned=5.5;g.actor.root.rotation.x=-.8;}}
+ for(const p of pursuers){const dx=p.actor.root.position.x-center.x,dz=p.actor.root.position.z-center.z,d=Math.hypot(dx,dz);if(d<9)p.stun=2.4;}
+ if(stage==='garageCrystal'&&Math.abs(center.z-8)<3.8){if(garageDoor)world.remove(garageDoor);for(const slat of garageDoorSlats)world.remove(slat);garageDoorSlats=[];garageDoor=null;colliders=colliders.filter(b=>!(b.minZ<8.3&&b.maxZ>7.7&&b.minX<3.6&&b.maxX>-3.6&&b.maxY>4));showCaption('smash');setTimeout(()=>buildMountains(),1100);}}
+function laser(){
+ if(!laserUnlocked){showToast('needCrystal',1.4);return;}
+ if(laserCooldown>0){showToast('cooldown',1);return;}
+ laserCooldown=3;playerAction={type:'laser',timer:.55};tone(620,.22,'sawtooth',.08,1000);tone(180,.35,'sine',.07,-130);
+ const yaw=player.root.rotation.y;
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)).normalize();
+ const start=player.root.localToWorld(new THREE.Vector3(.47,1.48,-.46));
+ const end=start.clone().addScaledVector(forward,42);
+ const geo=new THREE.BufferGeometry().setFromPoints([start,end]);
+ const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xff3f2d,transparent:true,opacity:.98}));world.add(line);particles.push({mesh:line,life:.24,laser:true});
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:0xff6a24}));glow.position.copy(start);world.add(glow);particles.push({mesh:glow,life:.2});
+ for(const a of actors){if(a===player||!a.root.visible||a.kind==='robotFriend')continue;const v=new THREE.Vector3(a.root.position.x-start.x,0,a.root.position.z-start.z),proj=v.dot(forward),side=v.clone().addScaledVector(forward,-proj).length();if(proj>0&&proj<42&&side<2.3){a.disabled=true;a.root.visible=false;for(const g of guards){if(g.actor===a)g.defeated=true;}for(const p of pursuers){if(p.actor===a)p.stun=5;}}}
+}
+
+function takeCrystal(){if(!crystal)return;world.remove(crystal);crystal=null;laserUnlocked=true;player.handCrystal.geometry.dispose();player.handCrystal.geometry=new THREE.OctahedronGeometry(.2,0);player.handCrystal.visible=true;player.handCrystal.material=mats.redGlow;playerAction={type:'pickup',timer:1.0};tone(390,.3,'sine',.1,550);showToast('power',3.3);setMission('door');}
+function interact(){if(promptAction){const fn=promptAction;promptAction=null;fn();return;}}
+function startHatchOpen(){if(stage!=='yard'||!hatch)return;const cover=hatch.userData.cover;cover.rotation.z=-1.35;cover.position.x=1.25;tone(150,.45,'sawtooth',.12,-70);showCaption('hatch');setTimeout(buildSewer,900);}
+let floodTimer=0,floodWallPieces=[];
+function startFlood(){
+ if(stage!=='sewer')return;stage='flood';stageTime=0;floodTimer=0;floodSpawnTimer=0;
+ const door=hatch?.userData?.cover;
+ if(door){const ref=door.userData.colliderRef;if(ref){const idx=colliders.indexOf(ref);if(idx>=0)colliders.splice(idx,1);delete door.userData.colliderRef;}door.userData.cameraBlocker=false;door.rotation.y=-.95;door.position.x=1.65;}
+ showCaption('openHatch',2.2);tone(90,.6,'sawtooth',.12,-30);floodWallPieces=[];
+ for(let i=0;i<14;i++){const x=-2.2+(i%5)*1.1,y=.4+Math.floor(i/5)*1.0;const p=box(world,[x,y,-78.25],[.38+Math.random()*.55,.35+Math.random()*.5,.22],mats.wall);p.rotation.z=(Math.random()-.5)*.8;floodWallPieces.push(p);}
+ noiseBurst(.6,.11,280);setPrompt('',null);
+}
+function updateFlood(dt){floodTimer+=dt;player.root.position.z-=dt*(floodTimer>1.3?11:3);player.root.rotation.x+=dt*1.4;player.root.rotation.z=Math.sin(floodTimer*7)*.28;for(let i=0;i<floodWallPieces.length;i++){const p=floodWallPieces[i];p.position.x+=(Math.random()-.5)*dt*2+(i%2?dt*1.6:-dt*1.6);p.position.y+=dt*(1+Math.random()*2);p.position.z-=dt*2;p.rotation.x+=dt*2;p.rotation.z+=dt*(i%2?2:-2);}floodSpawnTimer-=dt;if(floodSpawnTimer<=0){floodSpawnTimer=.08;for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.12+Math.random()*.18,6,6),new THREE.MeshBasicMaterial({color:0x55b9d1,transparent:true,opacity:.65}));s.position.set(player.root.position.x+(Math.random()-.5)*5,Math.random()*4,player.root.position.z-Math.random()*8);world.add(s);particles.push({mesh:s,life:.45+Math.random()*.5,water:true});}}if(floodTimer>2.3)setFade(Math.min(1,(floodTimer-2.3)*.8));if(floodTimer>3.7){buildCaptureGarage();setFade(1);showCaption('wakeGarage');setTimeout(()=>setFade(0),450);}}
+
+// ---------- CREATOR RETURN / CRYSTAL SEQUENCE ----------
+let captureTimer=0,creatorLineDone=false,creatorLeaving=false,creatorLeaveTimer=0,creatorSleeping=false,creatorSleepTimer=0,garageIntroFinished=false;
+function startCreatorVoice(){showCaption('creatorLine',7);if('speechSynthesis'in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(tr('creatorLine'));u.lang=({ru:'ru-RU',uk:'uk-UA',en:'en-US',es:'es-ES'})[language]||'ru-RU';u.rate=.88;u.pitch=.82;u.volume=1;const voices=speechSynthesis.getVoices();const v=voices.find(v=>/ru/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(_){}}tone(105,.22,'triangle',.03,-12);creatorLineDone=true;creatorLeaveTimer=5;}
+function updateCaptureGarage(dt){
+ stageTime+=dt;
+ if(!creatorLineDone&&captureTimer<2.45){
+  captureTimer+=dt;const t=THREE.MathUtils.clamp(captureTimer/2.45,0,1),ease=t*t*(3-2*t);
+  // Robot wakes on the workshop floor: head turns, arms push against the floor, then the torso rises.
+  player.root.rotation.x=THREE.MathUtils.lerp(1.25,0,ease);player.root.position.y=.12+Math.sin(t*Math.PI)*.14;
+  player.head.rotation.x=THREE.MathUtils.lerp(-.28,.02,ease)+Math.sin(captureTimer*5)*.045;
+  player.leftArm.rotation.x=THREE.MathUtils.lerp(.72,-.08,ease);player.rightArm.rotation.x=THREE.MathUtils.lerp(.72,-.08,ease);
+  player.leftLeg.rotation.x=THREE.MathUtils.lerp(-.22,0,ease);player.rightLeg.rotation.x=THREE.MathUtils.lerp(.22,0,ease);
+  if(t>.72){player.body.rotation.x=Math.sin(captureTimer*3)*.035;}
+  camera.position.lerp(new THREE.Vector3(0,3.5,8.3),1-Math.exp(-2.2*dt));camera.lookAt(0,1.05,1.5);
+  if(captureTimer>=2.45){player.root.position.y=0;player.root.rotation.x=0;player.head.rotation.x=0;player.body.rotation.x=0;player.leftArm.rotation.x=0;player.rightArm.rotation.x=0;}
+  return;
+ }
+ if(!creatorLineDone){const dx=player.root.position.x-creator.root.position.x,dz=player.root.position.z-creator.root.position.z;const len=Math.hypot(dx,dz)||1;creator.root.position.x+=dx/len*dt*2.7;creator.root.position.z+=dz/len*dt*2.7;creator.root.rotation.y=yawForDirection(dx,dz);animateActor(creator,dt,true);if(distance(creator,player)<2.7)startCreatorVoice();}
+ else if(!creatorLeaving){creatorLeaveTimer-=dt;if(creatorLeaveTimer<=0){creatorLeaving=true;showCaption('waitCreator');}}
+ else if(!creatorSleeping){creator.root.position.x=THREE.MathUtils.damp(creator.root.position.x,8,2.2,dt);creator.root.position.y=THREE.MathUtils.damp(creator.root.position.y,3.3,1.5,dt);creator.root.position.z=THREE.MathUtils.damp(creator.root.position.z,-3.0,2.2,dt);creator.root.rotation.y=-Math.PI/2;animateActor(creator,dt,true);if(creator.root.position.y>3.0){creatorSleeping=true;creatorSleepTimer=2.2;creator.root.rotation.z=Math.PI/2;creator.root.position.set(8,3.55,-3.0);}}
+ else{creatorSleepTimer-=dt;if(creatorSleepTimer<=0){creator.root.visible=false;buildGarageCrystal();}}
+ camera.position.lerp(new THREE.Vector3(0,4.5,10),1-Math.exp(-1.4*dt));camera.lookAt(0,1,0);
+}
+function updateGarageCrystal(dt){stageTime+=dt;crystal?.rotation&& (crystal.rotation.y+=dt*1.1);if(stageTime<.5)return;movePlayer(dt);updatePrompt();if(actionQueued){actionQueued=false;interact();}if(slamQueued){slamQueued=false;slam();}}
+
+// ---------- MOUNTAIN / FINAL ----------
+function updateMountains(dt){
+ stageTime+=dt;movePlayer(dt);
+ if(stage!=='mountains'||!player)return;
+ const holeDistance=Math.hypot(player.root.position.x,player.root.position.z+62);
+ if(player.root.position.y>9.45&&holeDistance<2.15){
+  stage='fall';stageTime=0;player.vx=0;player.vz=0;player.vy=-1.2;
+  player.root.position.x*=.35;player.root.position.z=-62+(player.root.position.z+62)*.35;
+  player.root.rotation.x=-.08;player.root.rotation.z=0;showCaption('fall',2.4);tone(220,.45,'sine',.08,-170);setFade(0);
+ }
+}
+function updateFall(dt){stageTime+=dt;player.root.position.y-=dt*(3+stageTime*5);player.root.rotation.x+=dt*2;camera.position.y=THREE.MathUtils.damp(camera.position.y,-5,1.3,dt);setFade(Math.min(1,stageTime*.48));if(stageTime>2.3){buildRobotCity();setFade(1);setTimeout(()=>setFade(0),600);}}
+let endGreeting=0;
+function updateRobotCity(dt){stageTime+=dt;if(stageTime<2.5){creator.root.position.x=THREE.MathUtils.damp(creator.root.position.x,1.5,1.8,dt);creator.root.position.z=THREE.MathUtils.damp(creator.root.position.z,-.6,1.8,dt);creator.root.rotation.y=Math.PI/2;animateActor(creator,dt,true);creator.rightArm.rotation.x=-1.7;creator.rightArm.rotation.z=-.5;}else if(stageTime<4.3){player.root.rotation.x=THREE.MathUtils.damp(player.root.rotation.x,0,2.2,dt);player.root.position.y=THREE.MathUtils.damp(player.root.position.y,0,1.6,dt);player.leftArm.rotation.x=-.8;animateActor(player,dt,false);}else if(stageTime<6.2){player.root.rotation.y=THREE.MathUtils.damp(player.root.rotation.y,Math.PI/2,2,dt);player.rightArm.rotation.x=-1.2;creator.rightArm.rotation.x=-1.6;}else if(stageTime>7.5){document.querySelector('#endScreen').style.display='flex';stage='ending';showCaption('end');}}
+
+// ---------- CAMERA / INPUT ----------
+const cameraRaycaster=new THREE.Raycaster();
+function isCameraBlocker(object){for(let p=object;p&&p!==world;p=p.parent){if(p.userData&&p.userData.cameraBlocker)return true;}return false;}
+function isUnderRoot(object,root){for(let p=object;p;p=p.parent){if(p===root)return true;}return false;}
+function updateCamera(dt){
+ if(!player)return;
+ if(stage==='captureGarage'||stage==='flood'||stage==='fall'||stage==='robotCity')return;
+ let target;
+ if(stage==='intro'){
+  // Let the player orbit the garage during the opening, then follow the robot as it runs out.
+  target=introTime<4.8?new THREE.Vector3(0,1.45,-1):new THREE.Vector3(player.root.position.x,player.root.position.y+1.2,player.root.position.z-.25);
+ }else target=new THREE.Vector3(player.root.position.x,player.root.position.y+1.25,player.root.position.z);
+ const cp=Math.cos(cameraPitch),sp=Math.sin(cameraPitch);
+ const desired=new THREE.Vector3(target.x-Math.sin(cameraYaw)*cp*cameraDistance,target.y+sp*cameraDistance,target.z+Math.cos(cameraYaw)*cp*cameraDistance);
+ const ray=desired.clone().sub(target),rayLength=ray.length();if(rayLength>.001){ray.normalize();cameraRaycaster.set(target,ray);cameraRaycaster.far=rayLength;const hits=cameraRaycaster.intersectObjects(world.children,true);let safeDistance=rayLength;for(const hit of hits){if(!isCameraBlocker(hit.object)||isUnderRoot(hit.object,player.root))continue;if(hit.distance>.25){safeDistance=Math.max(1.05,hit.distance-.28);break;}}desired.copy(target).addScaledVector(ray,safeDistance);}
+ camera.position.lerp(desired,1-Math.exp(-13*dt));camera.lookAt(target);
+}
+function onKeyDown(e){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;switch(e.code){case'KeyW':case'ArrowUp':input.forward=true;break;case'KeyS':case'ArrowDown':input.back=true;break;case'KeyA':case'ArrowLeft':input.left=true;break;case'KeyD':case'ArrowRight':input.right=true;break;case'ShiftLeft':case'ShiftRight':input.sneak=true;break;case'Space':jumpQueued=true;break;case'KeyE':actionQueued=true;break;case'KeyG':slamQueued=true;break;case'KeyL':laserQueued=true;break;}}
+function onKeyUp(e){switch(e.code){case'KeyW':case'ArrowUp':input.forward=false;break;case'KeyS':case'ArrowDown':input.back=false;break;case'KeyA':case'ArrowLeft':input.left=false;break;case'KeyD':case'ArrowRight':input.right=false;break;case'ShiftLeft':case'ShiftRight':input.sneak=false;break;}}
+window.addEventListener('keydown',onKeyDown,{passive:false});window.addEventListener('keyup',onKeyUp);window.addEventListener('blur',()=>{input={forward:false,back:false,left:false,right:false,sneak:false,jump:false,action:false,slam:false,laser:false};});
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&(e.button===0||e.button===2)){mouseDown=true;lastMX=e.clientX;lastMY=e.clientY;}});
+window.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')mouseDown=false;});
+renderer.domElement.addEventListener('click',()=>{if(gameStarted&&renderer.domElement.requestPointerLock&&document.pointerLockElement!==renderer.domElement){try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}}});
+window.addEventListener('mousemove',e=>{
+ if(!gameStarted)return;
+ if(document.pointerLockElement===renderer.domElement){cameraYaw+=e.movementX*.0036;cameraPitch=THREE.MathUtils.clamp(cameraPitch+e.movementY*.0026,.08,.78);}
+ else if(mouseDown){const dx=e.clientX-lastMX,dy=e.clientY-lastMY;lastMX=e.clientX;lastMY=e.clientY;cameraYaw+=dx*.0042;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.0032,.08,.78);}
+});
+window.addEventListener('contextmenu',e=>{if(gameStarted)e.preventDefault();});
+// Mobile joystick + camera drag
+const touchCapable=('ontouchstart'in window)||navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
+const mobile=document.querySelector('#mobileControls'),base=document.querySelector('#stickBase'),knob=document.querySelector('#stickKnob');let stickId=null,cameraId=null,camLast={x:0,y:0};
+function setStick(e){const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.34,len=Math.hypot(dx,dy);if(len>max){dx*=max/len;dy*=max/len;}knob.style.left=`calc(50% + ${dx}px)`;knob.style.top=`calc(50% + ${dy}px)`;const nx=dx/max,ny=dy/max;input.forward=ny<-.22;input.back=ny>.22;input.left=nx<-.22;input.right=nx>.22;}
+function releaseStick(){stickId=null;input.forward=input.back=input.left=input.right=false;knob.style.left='50%';knob.style.top='50%';}
+if(touchCapable){base.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;base.setPointerCapture(e.pointerId);setStick(e)});base.addEventListener('pointermove',e=>{if(e.pointerId===stickId)setStick(e)});const stop=e=>{if(e.pointerId===stickId)releaseStick()};base.addEventListener('pointerup',stop);base.addEventListener('pointercancel',stop);base.addEventListener('lostpointercapture',releaseStick);renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){cameraId=e.pointerId;camLast={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)}},{passive:false});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&e.pointerId===cameraId){const dx=e.clientX-camLast.x,dy=e.clientY-camLast.y;camLast={x:e.clientX,y:e.clientY};cameraYaw+=dx*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.004,.1,.72);e.preventDefault()}},{passive:false});const endCam=e=>{if(e.pointerId===cameraId)cameraId=null};renderer.domElement.addEventListener('pointerup',endCam);renderer.domElement.addEventListener('pointercancel',endCam);}
+function bindButton(id,callback,hold=false){const el=document.querySelector(id);if(hold){el.addEventListener('pointerdown',e=>{e.preventDefault();input.sneak=true;el.classList.add('pressed')});const end=()=>{input.sneak=false;el.classList.remove('pressed')};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);}else{el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('pressed');callback()});const end=()=>el.classList.remove('pressed');el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}}
+bindButton('#jumpBtn',()=>jumpQueued=true);bindButton('#actionBtn',()=>actionQueued=true);bindButton('#slamBtn',()=>slamQueued=true);bindButton('#laserBtn',()=>laserQueued=true);bindButton('#sneakBtn',null,true);
+
+
+function updatePlayerPose(dt){
+ if(!playerAction||!player)return;
+ playerAction.duration=playerAction.duration||playerAction.timer||1;
+ playerAction.elapsed=(playerAction.elapsed||0)+dt;
+ playerAction.timer=Math.max(0,playerAction.timer-dt);
+ const p=THREE.MathUtils.clamp(playerAction.elapsed/playerAction.duration,0,1);
+ const smooth=v=>{v=THREE.MathUtils.clamp(v,0,1);return v*v*(3-2*v)};
+ if(playerAction.type==='slam'){
+  // Crouch and draw both arms back, then hit the floor and spring upright.
+  const wind=smooth(p/.34),impact=smooth((p-.34)/.2),recover=smooth((p-.54)/.46);
+  player.body.position.y=1.32-.2*wind+.12*recover;
+  player.body.rotation.x=-.12*wind+.22*impact*(1-recover);
+  player.leftLeg.rotation.x=-.32*wind+.12*recover;player.rightLeg.rotation.x=-.32*wind+.12*recover;
+  player.leftShin.rotation.x=.45*wind*(1-recover);player.rightShin.rotation.x=.45*wind*(1-recover);
+  player.leftArm.rotation.x=-.75*wind+1.85*impact*(1-recover);
+  player.rightArm.rotation.x=-.75*wind+1.85*impact*(1-recover);
+  player.leftForearm.rotation.x=-.35*wind+.42*impact*(1-recover);
+  player.rightForearm.rotation.x=-.35*wind+.42*impact*(1-recover);
+ }else if(playerAction.type==='laser'){
+  const raise=smooth(p/.22),hold=1-smooth((p-.72)/.28);
+  player.body.rotation.y=.08*raise;
+  player.rightArm.rotation.x=1.38*raise;
+  player.rightArm.rotation.z=-.16*raise;
+  player.rightForearm.rotation.x=-.32*raise;
+  player.head.rotation.x=-.08*raise;
+  player.leftArm.rotation.x=-.12*raise;
+  if(player.handCrystal)player.handCrystal.scale.setScalar(.9+.18*hold);
+ }else if(playerAction.type==='pickup'){
+  const lift=smooth(p/.72);
+  player.rightArm.rotation.x=1.15*lift;
+  player.rightForearm.rotation.x=-.28*lift;
+  player.body.rotation.x=-.04*lift;
+  player.head.rotation.x=-.12*lift;
+ }else if(playerAction.type==='punch'){
+  // A readable wind-up, forward jab, and quick recoil. It remains a stylized game animation.
+  const wind=smooth(p/.28),strike=smooth((p-.28)/.22),recover=smooth((p-.5)/.5);
+  player.body.rotation.y=.13*wind-.22*strike*(1-recover);
+  player.body.rotation.x=-.045*wind;
+  player.rightArm.rotation.x=-.72*wind+1.62*strike*(1-recover);
+  player.rightArm.rotation.z=-.12*wind;
+  player.rightForearm.rotation.x=-.25*wind+.22*strike*(1-recover);
+  player.leftArm.rotation.x=-.24*wind-.18*strike*(1-recover);
+  player.leftForearm.rotation.x=.18*wind;
+  player.leftLeg.rotation.x=-.16*strike*(1-recover);
+  player.rightLeg.rotation.x=.12*strike*(1-recover);
+ }
+ if(playerAction.timer<=0){
+  player.body.position.y=1.32;player.body.rotation.x=0;player.body.rotation.y=0;
+  player.leftArm.rotation.x=0;player.rightArm.rotation.x=0;player.leftForearm.rotation.x=0;player.rightForearm.rotation.x=0;
+  player.leftArm.rotation.z=0;player.rightArm.rotation.z=0;
+  player.leftLeg.rotation.x=0;player.rightLeg.rotation.x=0;player.leftShin.rotation.x=0;player.rightShin.rotation.x=0;
+  player.head.rotation.x=0;player.head.rotation.y=0;player.head.rotation.z=0;
+  if(player.handCrystal)player.handCrystal.scale.setScalar(1);
+  playerAction=null;
+ }
+}
+
+// ---------- GAME START / LOOP ----------
+let introTime=0;
+function startGame(){initAudio();if(audio?.state==='suspended')audio.resume();document.querySelector('#menu').style.display='none';document.querySelector('#languagePicker').style.display='none';document.querySelector('#hud').style.display='block';gameStarted=true;stage='intro';introTime=0;buildIntroGarage();if(touchCapable)mobile.classList.add('active');showCaption('startCaption');setMission('city');}
+document.querySelector('#playBtn').addEventListener('click',startGame);document.querySelector('#againBtn').addEventListener('click',()=>location.reload());
+function updateParticles(dt){for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;if(p.expand&&p.mesh.geometry){p.mesh.scale.setScalar(1+(0.8-p.life)*5);p.mesh.material.opacity=Math.max(0,p.life)}if(p.life<=0){world.remove(p.mesh);p.mesh.geometry?.dispose();particles.splice(i,1);}}}
+function updateLoop(dt){if(!gameStarted)return;if(captionTimer>0&&stage!=='intro'){captionTimer-=dt;if(captionTimer<=0){currentCaption='';document.querySelector('#caption').style.display='none';}}slamCooldown=Math.max(0,slamCooldown-dt);laserCooldown=Math.max(0,laserCooldown-dt);updateAbilities();if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)document.querySelector('#toast').style.display='none';}ambientChatter(dt);updateParticles(dt);
+ if(stage==='intro'){introTime+=dt;const t=introTime;animateActor(creator,dt,t<5,true);if(t<3){creator.leftArm.rotation.x=-.8+Math.sin(t*12)*.22;creator.rightArm.rotation.x=-.8+Math.cos(t*13)*.22;creator.leftForearm.rotation.x=.65+Math.sin(t*15)*.16;creator.rightForearm.rotation.x=.65+Math.cos(t*14)*.16;for(let i=0;i<introParts.length;i++){const p=introParts[i];const a=t/3;p.mesh.position.copy(p.home).lerp(p.target,a);p.mesh.rotation.y=t*2+i;}if(Math.floor(t*3)!==Math.floor((t-dt)*3)){noiseBurst(.06,.018,1800);for(let n=0;n<3;n++){const spark=new THREE.Mesh(new THREE.SphereGeometry(.045,5,5),mats.yellow);spark.position.set(-1.3+Math.random()*1.1,1.65+Math.random()*.55,-1.4+Math.random()*.4);world.add(spark);particles.push({mesh:spark,life:.25+Math.random()*.22});}}showCaption('assemble',.3);}else if(t<4){player.root.visible=true;for(const p of introParts)p.mesh.visible=false;}else if(t<5){player.root.visible=true;player.root.scale.setScalar(.72);player.root.position.y=1.35+(t-3)*.18;player.head.rotation.y=Math.sin(t*3)*.4;showCaption('wake');}else if(t<6.8){player.root.position.y=THREE.MathUtils.damp(player.root.position.y,0,3,dt);player.root.position.z=THREE.MathUtils.damp(player.root.position.z,6.6,2.8,dt);player.root.rotation.y=Math.PI;animateActor(player,dt,true);creator.root.rotation.y=0;creator.leftArm.rotation.x=-1.0;creator.rightArm.rotation.x=-1.0;creator.leftForearm.rotation.x=.45;creator.rightForearm.rotation.x=.45;showCaption('escape');}else if(t<8.5){showCaption('shock');creator.root.position.z=THREE.MathUtils.damp(creator.root.position.z,3.2,2,dt);creator.root.rotation.y=0;animateActor(creator,dt,true);}else{buildCity();showCaption('chase');}updateCamera(dt);return;}
+ if(stage==='city'){movePlayer(dt);updateCity(dt);if(slamQueued){slamQueued=false;slam()}if(laserQueued){laserQueued=false;laser()} }
+ else if(stage==='factory'){movePlayer(dt);updateFactory(dt);if(slamQueued){slamQueued=false;slam()}if(laserQueued){laserQueued=false;laser()}if(actionQueued){actionQueued=false;interact();}}
+ else if(stage==='yard'){movePlayer(dt);updatePrompt();if(actionQueued){actionQueued=false;interact();}if(slamQueued){slamQueued=false;slam()}if(laserQueued){laserQueued=false;laser()}}
+ else if(stage==='sewer'){movePlayer(dt);updatePrompt();if(actionQueued){actionQueued=false;interact();}if(slamQueued){slamQueued=false;slam()}if(laserQueued){laserQueued=false;laser()}}
+ else if(stage==='flood'){updateFlood(dt)}
+ else if(stage==='captureGarage'){updateCaptureGarage(dt)}
+ else if(stage==='garageCrystal'){updateGarageCrystal(dt);if(laserQueued){laserQueued=false;laser()}}
+ else if(stage==='mountains'){updateMountains(dt);if(slamQueued){slamQueued=false;slam()}if(laserQueued){laserQueued=false;laser()} }
+ else if(stage==='fall'){updateFall(dt)}
+ else if(stage==='robotCity'){updateRobotCity(dt)}
+ if(stage!=='city'&&stage!=='factory'&&stage!=='captureGarage'&&stage!=='flood'&&stage!=='robotCity'&&stage!=='fall')updatePrompt();
+ if(actionQueued){actionQueued=false;interact();}if(slamQueued){slamQueued=false;slam()}if(laserQueued){laserQueued=false;laser()}
+ updatePlayerPose(dt);updateCamera(dt);
+}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);updateLoop(dt);renderer.render(scene,camera)}
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));});
+applyLang();
+// Build a small animated garage preview behind the menu.
+buildIntroGarage();stage='menu';gameStarted=false;animate();
+</script>
+</body>
+</html>
