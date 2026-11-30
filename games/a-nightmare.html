@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>A NIGHTMARE — SCP-096</title>
+<meta name="audio-source" content="SCP-096 Scream 1 — MyInstants upload by alienated; streamed from MyInstants">
+<style>
+:root{--ink:#eef1f4;--muted:#aab1b9;--red:#c74343;--panel:#080b10e8}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050609;color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none}.topline{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 8px #000}.brand{font-weight:900;letter-spacing:4px;font-size:12px;color:#dfe4ea}.chapter{font-size:11px;color:#c5cbd2;letter-spacing:1.6px;text-align:right}.crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #ffffffaa;border-radius:50%;transform:translate(-50%,-50%);opacity:.65}.prompt{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);background:#080b10c9;border:1px solid #ffffff28;border-radius:9px;padding:12px 18px;font-size:13px;letter-spacing:.3px;display:none;text-align:center;max-width:min(90vw,540px);box-shadow:0 8px 40px #0009}.hint{position:absolute;left:20px;bottom:18px;font-size:11px;color:#c0c6ce;text-shadow:0 2px 9px #000;line-height:1.7}.objective{position:absolute;top:58px;left:20px;background:#080b10a8;border-left:2px solid #aeb8c4;padding:9px 12px;font-size:12px;max-width:290px;line-height:1.45}.bar{position:absolute;top:0;left:0;width:100%;height:3px;background:#ffffff0b}.bar>i{display:block;width:0;height:100%;background:#c74444;transition:width .12s}.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#171b23 0%,#050609 75%);z-index:5;padding:20px}.card{width:min(720px,94vw);padding:36px 34px;border:1px solid #ffffff25;background:linear-gradient(145deg,#12171fef,#080a0fee);box-shadow:0 24px 100px #000b;border-radius:14px}.kicker{color:#c75a5a;font-size:10px;font-weight:900;letter-spacing:4px;margin-bottom:14px}.card h1{font-size:clamp(38px,8vw,76px);line-height:.9;letter-spacing:-3px;margin:0 0 16px;font-weight:950}.card h1 span{color:#b6bcc5}.card p{color:#b5bdc7;line-height:1.7;font-size:14px;max-width:590px}.btn{pointer-events:auto;background:#a63232;color:white;border:1px solid #e57979a0;padding:13px 20px;font-weight:900;letter-spacing:1px;border-radius:6px;cursor:pointer;margin-top:12px}.btn:hover{background:#c44343}.small{font-size:11px;color:#858d97;margin-top:16px;line-height:1.6}.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}.fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3;transition:opacity 1.5s}.toast{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);font-size:clamp(18px,3vw,30px);font-weight:800;letter-spacing:.5px;text-align:center;text-shadow:0 3px 20px #000;max-width:85vw;opacity:0;transition:opacity .4s}.tag{color:#d0d5db}.hide{display:none!important}
+.story-card{width:min(820px,94vw);background:linear-gradient(145deg,#101923f2,#080d14f4);border-color:#9bbbd04a;position:relative;overflow:hidden}
+.story-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#7fc7d8,#d6e0e6,#9a3333)}
+.story-eyebrow{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#aab8c5;font-size:10px;font-weight:900;letter-spacing:2.4px;margin-bottom:16px}
+.story-stamp{color:#ef9c9c;border:1px solid #8e3c3c88;padding:6px 9px;border-radius:4px;white-space:nowrap}
+.story-card h2{font-size:clamp(28px,5vw,47px);letter-spacing:-1.6px;line-height:1;margin:0 0 15px;color:#f0f3f6}
+.story-card p{font-size:15px;max-width:680px;color:#d0d7df;line-height:1.75;margin:0}
+.story-note{margin-top:19px;padding:12px 14px;border-left:2px solid #b94b4b;background:#ffffff09;color:#b8c5d0;font-size:12px;letter-spacing:.5px;line-height:1.6}
+.story-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px}
+.story-dots{display:flex;gap:7px}.story-dots i{width:7px;height:7px;border-radius:50%;background:#44505c}.story-dots i.active{background:#e16e6e;box-shadow:0 0 12px #e16e6e88}
+.story-card .btn{min-width:190px}
+
+
+.intro-cinematic{position:fixed;inset:0;z-index:7;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:24px clamp(16px,4vw,48px) 28px;background:linear-gradient(180deg,rgba(0,0,0,.42),transparent 22%,transparent 62%,rgba(0,0,0,.62))}
+.intro-top{display:flex;justify-content:space-between;align-items:center;color:#e3e9ee;font-size:11px;font-weight:900;letter-spacing:3px;text-shadow:0 2px 8px #000}
+.intro-progress{height:2px;background:#ffffff30;margin-top:12px;max-width:100%}.intro-progress i{display:block;width:0;height:100%;background:#c95a5a}
+.intro-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:18px}
+.intro-caption{max-width:min(760px,78vw);font-size:clamp(15px,2.1vw,22px);font-weight:650;line-height:1.45;color:#f2f4f6;text-shadow:0 2px 14px #000;padding:13px 17px;border-left:3px solid #c64b4b;background:linear-gradient(90deg,rgba(0,0,0,.54),transparent)}
+.intro-caption small{display:block;font-size:10px;font-weight:900;letter-spacing:2.4px;color:#e68b8b;margin-bottom:7px}
+.intro-skip{pointer-events:auto;background:#111820c9;color:#e4e9ed;border:1px solid #ffffff55;padding:10px 13px;border-radius:4px;font-size:10px;font-weight:900;letter-spacing:1.5px;cursor:pointer;white-space:nowrap}
+.intro-skip:hover{background:#9e3030}
+@media(max-width:600px){.intro-cinematic{padding:15px}.intro-bottom{align-items:flex-end}.intro-caption{max-width:75vw;font-size:14px}.intro-skip{font-size:9px;padding:8px}}
+
+</style>
+</head>
+<body>
+<div id="hud"><div class="topline"><div class="brand">A NIGHTMARE <span style="color:#9e3434">///</span> SCP-096</div><div class="chapter" id="chapter">NIGHT SHIFT · 00:47</div></div><div class="objective" id="objective">Найди вход в жилой сектор.</div><div class="crosshair"></div><div class="prompt" id="prompt"></div><div class="hint" id="hint">WASD — движение · Мышь — осмотр<br>Shift — ускориться · E — взаимодействие<br>U — включить/выключить УФ-фонарик · P — фото (прицел на SCP-096)</div><div class="bar"><i id="progress"></i></div><div class="toast" id="toast"></div></div>
+<div class="flash" id="flash"></div><div class="fade" id="fade"></div>
+<audio id="scp096-scream" preload="auto"><source src="https://www.myinstants.com/media/sounds/scp-096-scream-1.mp3" type="audio/mpeg"><source src="https://www.myinstants.com/media/sounds/096-scream_0vADOL2.mp3" type="audio/mpeg"></audio>
+<div class="overlay" id="menu"><div class="card"><div class="kicker">SCP FOUNDATION · NIGHT PERSONNEL</div><h1>A<br><span>NIGHTMARE</span></h1><p>Первая ночная смена на исследовательской базе SCP должна была быть спокойной. Но одна фотография изменит всё.</p><button class="btn" id="start">НАЧАТЬ НОЧНУЮ СМЕНУ</button><div class="small">3D-хоррор от первого лица · Лучше играть в наушниках<br>Нажми кнопку, затем кликни по игре, чтобы захватить мышь.</div></div></div>
+<div class="overlay hide" id="story"><div class="card story-card"><div class="story-eyebrow"><span id="story-kicker">SCP FOUNDATION · PERSONNEL FILE</span><span class="story-stamp">CLASSIFIED</span></div><h2 id="story-title">ПРИБЫТИЕ НА ОБЪЕКТ</h2><p id="story-text"></p><div class="story-note" id="story-note"></div><div class="story-footer"><div class="story-dots"><i id="story-dot-0" class="active"></i><i id="story-dot-1"></i><i id="story-dot-2"></i></div><button class="btn" id="story-next">ДАЛЕЕ →</button></div><div class="small">A NIGHTMARE · Ночная смена · История перед началом игры</div></div></div>
+<div id="intro-cinematic" class="intro-cinematic hide"><div><div class="intro-top"><span>A NIGHTMARE · КИНОВСТУПЛЕНИЕ</span><span id="intro-scene-label">СЦЕНА 1 / 3</span></div><div class="intro-progress"><i id="intro-progress-fill"></i></div></div><div class="intro-bottom"><div class="intro-caption"><small id="intro-caption-kicker">23:41 · ВЪЕЗД НА ОБЪЕКТ</small><span id="intro-caption-text">Ты подъезжаешь к закрытой базе SCP.</span></div><button class="intro-skip" id="intro-skip">ПРОПУСТИТЬ ВСТУПЛЕНИЕ ⏭</button></div></div>
+<div class="overlay hide" id="end"><div class="card"><div class="kicker">SCP FOUNDATION · CASE CLOSED?</div><h1>THE<br><span>END</span></h1><p>Ты просыпаешься в своей кровати. Было ли это сном?</p><button class="btn" id="again">ПРОЙТИ ЕЩЁ РАЗ</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const THREE=window.THREE;
+const scpScreamAudio=document.getElementById('scp096-scream');if(scpScreamAudio)scpScreamAudio.addEventListener('error',()=>showToast('Запись MyInstants недоступна — будет включён резервный звук.',2600));
+
+const $=id=>document.getElementById(id);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.42;document.body.insertBefore(renderer.domElement,document.body.firstChild);
+const scene=new THREE.Scene();const ambientGroup=new THREE.Group();scene.add(ambientGroup);scene.background=new THREE.Color(0x080b10);scene.fog=new THREE.Fog(0x080b10,12,48);
+const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,130);camera.position.set(0,1.68,8);scene.add(camera);
+const clock=new THREE.Clock();let stage='briefing',started=false,locked=false,flashlight=false,uvOn=false,photos=0,hasGoggles=false,hasUV=false,scp096Blinded=false,dead=false,stepTime=0,toastUntil=0,walking=0,shake=0;
+const keys={};let yaw=0,pitch=0;let world=new THREE.Group();scene.add(world);let entity=null,goo=null,entityRoot=null,door=null,forestItem=null,uvItem=null;const interactables=[];let lastScream=0,heartbeat=false;let backroomsWaitElapsed=0,backroomsWaitLastCountdown=-1,backroomsRoarPlayed=false;
+let heldUV=null,heldUVSpot=null,heldUVBeam=null,heldUVLens=null,chaseReveal=0,chaseRevealElapsed=0,chaseRevealScreamPlayed=false,returnGraceUntil=0;
+let hospitalDoctors=[],hospitalPhase='off',hospitalStandElapsed=0,hospitalStandStart=null,hospitalDoorPanels=null,hospitalTransitionQueued=false;
+let homeExitDoor=null,homeExitStarted=false,homeRevealElapsed=0,homeRevealDuration=4,homeRevealStartYaw=0,homeRevealLastCountdown=-1;
+const mat=(color,roughness=.85,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
+const M={wall:mat(0x4b5155),floor:mat(0x30363b),ceiling:mat(0x252a30),trim:mat(0x697077),door:mat(0x343b42),glass:new THREE.MeshStandardMaterial({color:0x9eb7b9,roughness:.2,metalness:.1,transparent:true,opacity:.22}),dark:mat(0x090b0d),red:mat(0x5b151b),yellow:mat(0xd0c78a),carpet:mat(0x82795a),tile:mat(0xd0c8a9),scp:mat(0xd6d2cf,.65),goo:mat(0xed913f,.24,0,{transparent:true,opacity:.9}),leaf:mat(0x394b31)};
+function box(parent,x,y,z,w,h,d,material,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
+function sphere(parent,x,y,z,rx,ry,rz,material){const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),material);m.position.set(x,y,z);m.scale.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cylinderBetween(parent,a,b,r1,r2,material,segments=12){const dir=new THREE.Vector3().subVectors(b,a),mesh=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,dir.length(),segments,1),material);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+function addLight(x,y,z,color,intensity,dist=20){const l=new THREE.PointLight(color,intensity*1.85,dist*1.18,1.8);l.position.set(x,y,z);l.castShadow=false;world.add(l);return l}
+function clearWorld(){while(world.children.length)world.remove(world.children[0]);interactables.length=0;entity=null;goo=null;entityRoot=null;door=null;forestItem=null;uvItem=null;hospitalDoctors=[];hospitalPhase='off';hospitalStandElapsed=0;hospitalStandStart=null;hospitalDoorPanels=null;hospitalTransitionQueued=false;homeExitDoor=null;homeExitStarted=false;homeRevealElapsed=0;homeRevealStartYaw=0;homeRevealLastCountdown=-1;}
+function ambient(color=0x9ca9b9,intensity=.24){while(ambientGroup.children.length)ambientGroup.remove(ambientGroup.children[0]);const hemi=new THREE.HemisphereLight(color,0x30363d,Math.max(.82,intensity*2.8));ambientGroup.add(hemi);const l=new THREE.DirectionalLight(0xdce5ee,Math.max(.42,intensity*1.75));l.position.set(-5,9,4);ambientGroup.add(l)}
+function corridor({length=44,width=8,height=4.2,wallColor=0x42494e,floorColor=0x30373d,ceilingColor=0x272d32,backrooms=false,redMarks=false}={}){
+ const floor=box(world,0,-.16,-length/2,width,.3,length,mat(floorColor),false);const left=box(world,-width/2-.14,height/2,-length/2,.28,height,length,mat(wallColor));const right=box(world,width/2+.14,height/2,-length/2,.28,height,length,mat(wallColor));box(world,0,height,-length/2,width,.25,length,mat(ceilingColor),false);
+ if(backrooms){for(let z=-2;z>-length;z-=5.5){for(let x of [-width/2+.16,width/2-.16]){box(world,x,2.1,z,.05,4.0,2.3,mat(0xc0b777),false)}box(world,0,4.02,z,width-.2,.04,.16,mat(0xe4ddad),false);let lamp=box(world,0,3.98,z,width*.45,.04,1.6,mat(0xf1edc8,.35,0,{emissive:0xc9bd75,emissiveIntensity:1.6}),false);addLight(0,3.7,z,0xffefb5,2.4,16)} }
+ else {for(let z=-3;z>-length;z-=7){box(world,-width/2+.02,2,z,.06,3.7,2.6,mat(wallColor));box(world,width/2-.02,2,z,.06,3.7,2.6,mat(wallColor));const lamp=box(world,0,height-.08,z,width*.42,.05,1.6,mat(0xdbe5e8,.3,0,{emissive:0xaabdc5,emissiveIntensity:.75}),false);addLight(0,height-.5,z,0xd4e1ed,4.2,19)}
+ for(let z=-5;z>-length+3;z-=10){for(let x of [-width/2+.15,width/2-.15]){box(world,x,1.55,z,.12,3.0,2.4,mat(0x5a6269));box(world,x,3.1,z,.16,.12,2.5,mat(0x777e84))}}
+ }
+ if(redMarks){for(let i=0;i<18;i++){let side=i%2?1:-1,z=-4-Math.random()*(length-8),x=side*(width/2-.018);const mark=box(world,x,Math.random()*2.2+.3,z,.022,Math.random()*.55+.12,Math.random()*.5+.15,mat(0x43191a),false);mark.rotation.z=(Math.random()-.5)*.8}}
+ // far bulkhead door
+ door=box(world,0,1.65,-length+.6,3.2,3.3,.28,mat(0x252c32));box(world,0,3.4,-length+.6,3.4,.15,.4,mat(0x677078));
+ return {length,width};
+}
+function addDoorSign(text,x=0,z=-6){box(world,x,2.65,z,.1,.1,.1,M.dark);}
+let scpSkinTexture=null;
+function getSCPSkinTexture(){
+ if(scpSkinTexture)return scpSkinTexture;
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#d9d6d2';ctx.fillRect(0,0,canvas.width,canvas.height);
+ // Fine, low-contrast mottling gives the pale skin a less plastic surface.
+ let seed=961;
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<2300;i++){
+  const x=rand()*512,y=rand()*256,r=1+rand()*5;
+  const tone=rand()>.52?'85,78,78':'255,255,255';
+  ctx.fillStyle=`rgba(${tone},${.018+rand()*.055})`;
+  ctx.beginPath();ctx.ellipse(x,y,r*(.5+rand()),r*(.35+rand()*.5),rand()*Math.PI,0,Math.PI*2);ctx.fill();
+ }
+ for(let i=0;i<34;i++){
+  ctx.strokeStyle=`rgba(92,78,82,${.025+rand()*.035})`;ctx.lineWidth=.6+rand()*1.1;ctx.beginPath();
+  let x=rand()*512,y=rand()*256;ctx.moveTo(x,y);
+  for(let j=0;j<4;j++){x+=rand()*26-13;y+=rand()*18-9;ctx.lineTo(x,y)}ctx.stroke();
+ }
+ scpSkinTexture=new THREE.CanvasTexture(canvas);scpSkinTexture.colorSpace=THREE.SRGBColorSpace;
+ scpSkinTexture.wrapS=THREE.RepeatWrapping;scpSkinTexture.wrapT=THREE.RepeatWrapping;scpSkinTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ return scpSkinTexture;
+}
+function buildSCP({x=0,z=-8,sitting=false,scale=1}={}){
+ const root=new THREE.Group();root.position.set(x,0,z);root.scale.setScalar(scale);world.add(root);
+ const skin=mat(0xe0ddda,.93);skin.map=getSCPSkinTexture();skin.bumpMap=getSCPSkinTexture();skin.bumpScale=.022;const shadow=mat(0x746e70,.92),black=mat(0x08090c,.22),socket=mat(0x343238,.88);
+ const rig={root,head:null,torso:null,leftShoulder:null,rightShoulder:null,leftUpper:null,rightUpper:null,leftFore:null,rightFore:null,leftHip:null,rightHip:null,leftKnee:null,rightKnee:null,jaw:null,mouth:null,eyeL:null,eyeR:null,neck:null,skin};
+ // Tall, narrow body: soft anatomical silhouette instead of separate oversized spheres.
+ const pelvis=new THREE.Group();pelvis.position.y=1.03;root.add(pelvis);rig.pelvis=pelvis;
+ sphere(pelvis,0,0,0,.19,.16,.135,skin);
+ const torso=new THREE.Group();torso.position.y=.02;pelvis.add(torso);rig.torso=torso;
+ const profile=[new THREE.Vector2(.105,0),new THREE.Vector2(.15,.12),new THREE.Vector2(.19,.34),new THREE.Vector2(.205,.62),new THREE.Vector2(.255,.88),new THREE.Vector2(.245,1.02),new THREE.Vector2(.17,1.18),new THREE.Vector2(.115,1.28)];
+ const chest=new THREE.Mesh(new THREE.LatheGeometry(profile,40),skin);chest.position.y=.02;chest.castShadow=true;chest.receiveShadow=true;torso.add(chest);
+ // Subtle raised ribs and collarbones: visible at a distance, but not graphic.
+ const boneShade=mat(0xb8b4b1,.96);
+ for(let row=0;row<3;row++){
+  const y=.34+row*.17,w=.145+row*.012,depth=.188+row*.012,pts=[];
+  for(let i=0;i<=16;i++){const a=-1.05+i*(2.1/16);pts.push(new THREE.Vector3(Math.sin(a)*w,y+Math.cos(a)*.026,-Math.cos(a)*depth));}
+  const rib=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.008,6,false),boneShade);rib.castShadow=true;torso.add(rib);
+ }
+ for(const side of [-1,1]){
+  const claviclePts=[new THREE.Vector3(side*.025,1.035,-.155),new THREE.Vector3(side*.09,1.015,-.19),new THREE.Vector3(side*.17,.985,-.175),new THREE.Vector3(side*.235,.955,-.12)];
+  const clavicle=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(claviclePts),18,.018,7,false),skin);torso.add(clavicle);
+ }
+ const neck=new THREE.Group();neck.position.set(0,1.25,0);torso.add(neck);rig.neck=neck;
+ cylinderBetween(neck,new THREE.Vector3(0,-.04,0),new THREE.Vector3(0,.27,0),.09,.075,skin,16);
+ const head=new THREE.Group();head.position.set(0,.32,0);neck.add(head);rig.head=head;
+ sphere(head,0,0,0,.225,.315,.19,skin);
+ // Narrow cheekbones, recessed sockets, long nasal bridge and ears make the face more uncanny.
+ sphere(head,-.135,-.075,-.145,.066,.095,.045,shadow);sphere(head,.135,-.075,-.145,.066,.095,.045,shadow);
+ sphere(head,0,-.01,-.195,.034,.105,.047,skin);
+ sphere(head,0,-.092,-.198,.055,.025,.026,shadow);
+ sphere(head,-.226,.005,-.015,.043,.082,.038,skin);sphere(head,.226,.005,-.015,.043,.082,.038,skin);
+ // Hollow-looking dark eyes and long tear tracks, facing down the corridor (-Z).
+ const eyeMat=mat(0x08090b,.16),tearMat=mat(0x363236,.86);
+ sphere(head,-.083,.055,-.148,.057,.082,.018,socket);sphere(head,.083,.055,-.148,.057,.082,.018,socket);
+ const eyeL=sphere(head,-.083,.055,-.177,.033,.052,.025,eyeMat),eyeR=sphere(head,.083,.055,-.177,.033,.052,.025,eyeMat);rig.eyeL=eyeL;rig.eyeR=eyeR;
+ const browMat=mat(0xc5c0bd,.96);cylinderBetween(head,new THREE.Vector3(-.15,.135,-.15),new THREE.Vector3(-.025,.12,-.17),.025,.018,browMat,10);cylinderBetween(head,new THREE.Vector3(.025,.12,-.17),new THREE.Vector3(.15,.135,-.15),.018,.025,browMat,10);
+ const tearL=sphere(head,-.083,-.085,-.163,.018,.105,.018,tearMat),tearR=sphere(head,.083,-.085,-.163,.018,.105,.018,tearMat);tearL.rotation.z=-.08;tearR.rotation.z=.08;
+ const jaw=new THREE.Group();jaw.position.set(0,-.17,-.12);head.add(jaw);rig.jaw=jaw;
+ sphere(jaw,0,-.045,-.02,.083,.052,.035,skin);
+ const mouth=sphere(head,0,-.145,-.174,.075,.012,.018,black);rig.mouth=mouth;
+ function makeArm(side){
+  const shoulder=new THREE.Group();shoulder.position.set(side*.235,1.02,0);torso.add(shoulder);
+  // Narrow shoulder transition; no giant ball joints.
+  sphere(shoulder,0,0,0,.105,.115,.11,skin);
+  const upper=cylinderBetween(shoulder,new THREE.Vector3(0,-.035,0),new THREE.Vector3(side*.025,-.79,.015),.078,.057,skin,16);rig[side<0?'leftUpper':'rightUpper']=upper;
+  const elbow=new THREE.Group();elbow.position.set(side*.025,-.79,.015);shoulder.add(elbow);sphere(elbow,0,0,0,.055,.06,.055,skin);
+  cylinderBetween(elbow,new THREE.Vector3(0,0,0),new THREE.Vector3(side*.015,-.78,-.025),.058,.039,skin,14);
+  const hand=new THREE.Group();hand.position.set(side*.015,-.78,-.025);elbow.add(hand);sphere(hand,0,-.055,-.01,.058,.105,.045,skin);
+  for(let f=0;f<4;f++){const fx=(f-1.5)*.026; cylinderBetween(hand,new THREE.Vector3(fx,-.11,-.025),new THREE.Vector3(fx*1.12,-.235,-.05),.012,.008,skin,7)}
+  cylinderBetween(hand,new THREE.Vector3(side*.045,-.045,-.005),new THREE.Vector3(side*.09,-.13,-.055),.016,.01,skin,7);
+  return {shoulder,elbow,hand};
+ }
+ const la=makeArm(-1),ra=makeArm(1);rig.leftShoulder=la.shoulder;rig.rightShoulder=ra.shoulder;rig.leftFore=la.elbow;rig.rightFore=ra.elbow;rig.leftHand=la.hand;rig.rightHand=ra.hand;
+ function makeLeg(side){
+  const hip=new THREE.Group();hip.position.set(side*.125,-.02,0);pelvis.add(hip);
+  cylinderBetween(hip,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.91,-.015),.105,.068,skin,16);
+  const knee=new THREE.Group();knee.position.set(0,-.91,-.015);hip.add(knee);sphere(knee,0,0,0,.065,.07,.065,skin);
+  cylinderBetween(knee,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.91,-.035),.067,.042,skin,14);
+  // Long narrow feet.
+  sphere(knee,0,-.93,-.105,.064,.075,.15,skin);
+  return {hip,knee};
+ }
+ const ll=makeLeg(-1),rr=makeLeg(1);rig.leftHip=ll.hip;rig.rightHip=rr.hip;rig.leftKnee=ll.knee;rig.rightKnee=rr.knee;
+ if(sitting){
+  // SCP-096's recognizable folded sitting pose: hunched spine, drawn-up knees,
+  // elbows tucked inward and forearms raised in front of the hidden face.
+  pelvis.position.y=.94;root.position.y=.24;
+  torso.rotation.x=-.58;neck.rotation.x=.22;head.rotation.x=.32;
+  ll.hip.rotation.x=1.12;rr.hip.rotation.x=1.12;
+  ll.knee.rotation.x=-.72;rr.knee.rotation.x=-.72;
+  la.shoulder.rotation.x=1.68;ra.shoulder.rotation.x=1.68;
+  la.shoulder.rotation.z=.58;ra.shoulder.rotation.z=-.58;
+  la.elbow.rotation.x=2.08;ra.elbow.rotation.x=2.08;
+  la.hand.rotation.x=.35;ra.hand.rotation.x=.35;
+  la.hand.rotation.z=-.15;ra.hand.rotation.z=.15;
+ } else {
+  la.shoulder.rotation.z=.035;ra.shoulder.rotation.z=-.035;la.elbow.rotation.x=.08;ra.elbow.rotation.x=.08;
+ }
+ rig.skin=skin;rig.sitting=sitting;rig.root.userData.rig=rig;return rig;
+}
+function setStageText(title,obj){$('chapter').textContent=title;$('objective').textContent=obj}
+
+let introStep=0,introElapsed=0,introDuration=7.2,introActors={};
+const introLines=[
+ {label:'СЦЕНА 1 / 3 · ПРИБЫТИЕ',lines:[['23:41 · ДОРОГА К ОБЪЕКТУ','После долгой поездки ты подъезжаешь к закрытой базе Фонда.'],['КПП · ДОСТУП ПРОВЕРЕН','Охрана проверяет документы. Ворота открываются, и чёрный джип въезжает на территорию.']]},
+ {label:'СЦЕНА 2 / 3 · ОФОРМЛЕНИЕ',lines:[['ОТДЕЛ ПЕРСОНАЛА · 00:12','Ты садишься за стол и подписываешь договор, правила безопасности и соглашение о неразглашении.'],['ПРОПУСК ВЫДАН','Сотрудник передаёт тебе пропуск. Сегодня твоя первая ночная смена.']]},
+ {label:'СЦЕНА 3 / 3 · ПЕРВАЯ СМЕНА',lines:[['СЕКТОР СОДЕРЖАНИЯ · 00:47','Ты проходишь по коридору к первой камере. За дверью находится SCP-999.'],['ЗАДАНИЕ ПОЛУЧЕНО','Нужно всего лишь насыпать дружелюбному желейному существу корм. Пока всё спокойно.']]}
+];
+function makeClerk(){
+ const g=new THREE.Group();g.position.set(-2.2,0,-5.7);world.add(g);
+ const uniform=mat(0x263947),shirt=mat(0x52636c),skin=mat(0xb78e77),hair=mat(0x24272b),badgeMat=mat(0xc8d7dc,.35,.1);
+ box(g,0,1.2,0,.82,1.25,.42,uniform);sphere(g,0,2.03,0,.28,.34,.27,skin);sphere(g,0,2.25,-.015,.29,.16,.28,hair);
+ const armL=cylinderBetween(g,new THREE.Vector3(-.43,1.65,0),new THREE.Vector3(-.8,1.18,-.22),.12,.09,uniform,12);
+ const armR=cylinderBetween(g,new THREE.Vector3(.43,1.65,0),new THREE.Vector3(.7,1.22,-.28),.12,.09,uniform,12);
+ sphere(g,.12,1.45,-.22,.065,.09,.025,badgeMat);
+ g.userData={armL,armR};introActors.clerk=g;return g;
+}
+function buildIntroScene(step){
+ if(introActors.signingArm)camera.remove(introActors.signingArm);
+ clearWorld();introActors={};scene.fog=null;camera.rotation.order='YXZ';
+ if(step===0){
+  scene.background.set(0x182535);ambient(0xb5c6d6,.58);
+  box(world,0,-.25,-8,100,.5,100,mat(0x26323d),false);
+  box(world,0,5,-27,34,10,5,mat(0x46525c));box(world,-8,8,-24,8,4,2,mat(0x35424d));box(world,9,7,-24,8,6,2,mat(0x35424d));
+  for(let x=-13;x<=13;x+=4){box(world,x,5,-24,.12,7,.14,mat(0x7e8d96));box(world,x,7.8,-23.8,2.1,.08,.08,mat(0x94b9c9,.35,0,{emissive:0x456b7d,emissiveIntensity:1.4}));}
+  box(world,0,2.1,-23.4,4.3,4.2,.35,mat(0x18232d));box(world,0,3.9,-23.15,4.6,.18,.3,mat(0x8c9ca5));box(world,0,8.5,-23.1,10,.75,.22,mat(0x15222c));
+  for(let x of [-4.3,4.3]){sphere(world,x,8.5,-22.95,.11,.11,.11,mat(0xc54848,.25,0,{emissive:0x7f1111,emissiveIntensity:2}));addLight(x,8.5,-22.2,0xdb5454,1.5,8)}
+  addLight(0,5.5,-19,0xaed8ed,6,22);
+  for(let x of [-5,5]){box(world,x,1.2,-14,.18,2.4,.18,mat(0x59636a));box(world,x,2.5,-14,.2,.16,.2,mat(0xbfcbd0));}
+  for(let z=0;z>-18;z-=5)box(world,0,.012,z,.22,.025,2.2,mat(0xb7bdbe),false);
+  const car=new THREE.Group();car.position.set(6,0,5);world.add(car);
+  box(car,0,.95,0,3.1,.85,5.2,mat(0x080e14,.42,.3));box(car,0,1.65,-.25,2.65,.85,2.75,mat(0x111c26,.3,.2));
+  box(car,0,1.55,-.25,2.42,.58,2.52,new THREE.MeshStandardMaterial({color:0x263b4b,roughness:.2,metalness:.25,transparent:true,opacity:.75}));
+  const wheels=[];for(let x of [-1.4,1.4])for(let z of [-1.7,1.7]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.22,18),mat(0x090b0e));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.5,z);car.add(wheel);wheels.push(wheel)}
+  for(let x of [-10,10]){box(world,x,4,-5,.16,8,.16,mat(0x59646c));sphere(world,x,8,-5,.22,.22,.22,mat(0xffe6b2,.2,0,{emissive:0xffd98a,emissiveIntensity:2}));addLight(x,7.5,-5,0xffdba0,3,17)}
+  introActors.car=car;introActors.wheels=wheels;
+  camera.position.set(11,3.0,12);camera.lookAt(6,1.2,4);yaw=camera.rotation.y;
+ } else if(step===1){
+  scene.background.set(0x25313b);ambient(0xc2ced6,.76);corridor({length:24,width:13,height:4.3,wallColor:0x606d74,floorColor:0x4b565d,ceilingColor:0x404a51});
+  box(world,0,1.05,-4,6.4,1.1,2.1,mat(0x303b42));box(world,0,1.63,-4,6.45,.12,2.1,mat(0x8b999f));
+  const paper=box(world,-.8,1.73,-3.65,1.55,.035,1.12,mat(0xf0f0e5));
+  for(let z of [-3.95,-3.75,-3.55])box(world,-.85,1.78,z,1.05,.012,.018,mat(0x737b80),false);
+  box(world,.75,1.77,-3.7,.5,.055,.72,mat(0x203745));box(world,.75,1.81,-3.7,.22,.015,.25,mat(0x9ec2ce));
+  const badge=box(world,1.2,1.79,-3.35,.32,.045,.42,mat(0x9db6bf,.4,.15));
+  cylinderBetween(world,new THREE.Vector3(1.7,1.78,-3.8),new THREE.Vector3(2.35,1.78,-3.55),.025,.025,mat(0x151a20),8);
+  box(world,0,2.75,-9,4,.8,.18,mat(0x273b47));
+  for(let x of [-4.5,4.5])addLight(x,3.8,-6,0xffe6c1,4,16);addLight(0,3.7,-3.5,0xffe0b0,5,17);
+  makeClerk();
+  // First-person forearm, hand and pen visibly move over the contract.
+  const arm=new THREE.Group();arm.position.set(.35,-.43,-.78);camera.add(arm);introActors.signingArm=arm;
+  const sleeve=mat(0x263947),skin=mat(0xb98d77),penMat=mat(0x171b20,.35,.35),metal=mat(0x9daeb4,.3,.6);
+  cylinderBetween(arm,new THREE.Vector3(.12,-.08,.40),new THREE.Vector3(-.12,-.03,-.05),.105,.075,sleeve,14);
+  sphere(arm,-.13,-.02,-.10,.105,.075,.13,skin);
+  const fingers=[];for(let i=0;i<3;i++)fingers.push(cylinderBetween(arm,new THREE.Vector3(-.17+i*.035,-.045,-.13),new THREE.Vector3(-.12+i*.035,-.08,-.24),.025,.018,skin,8));
+  const pen=cylinderBetween(arm,new THREE.Vector3(-.06,.02,-.14),new THREE.Vector3(.12,-.01,-.36),.022,.013,penMat,8);const tip=sphere(arm,.12,-.01,-.36,.018,.018,.018,metal);
+  introActors.pen=pen;introActors.paper=paper;introActors.badge=badge;introActors.fingers=fingers;
+  camera.position.set(0,2.45,.65);camera.lookAt(0,1.68,-3.8);yaw=camera.rotation.y;
+ } else {
+  scene.background.set(0x25313b);ambient(0xb4c5d0,.72);corridor({length:48,width:10,height:4.4,wallColor:0x59656c,floorColor:0x434d54,ceilingColor:0x374149});
+  const doorPanel=box(world,0,2,-8,3.8,3.9,.35,mat(0x283740));box(world,0,4,-8,4.1,.16,.45,mat(0x91a3ac));
+  box(world,0,4.36,-7.78,2.4,.28,.05,mat(0xa6c8d4,.3,0,{emissive:0x547b8e,emissiveIntensity:1.2}));
+  box(world,0,2.1,-7.78,2.8,.85,.035,mat(0x172b32));
+  for(let x of [-3.8,3.8])addLight(x,3.7,-6,0xaed1df,4.5,20);addLight(0,3.8,-6,0xc7e3ef,5.8,23);addLight(-3.8,3.7,-17,0xaed1df,4.5,20);addLight(3.8,3.7,-29,0xaed1df,4.5,20);
+  introActors.door=doorPanel;
+  camera.position.set(0,1.68,10);camera.lookAt(0,1.7,-8);yaw=camera.rotation.y;
+ }
+}
+function setIntroCaption(lineIndex){const data=introLines[introStep].lines[Math.min(lineIndex,1)];$('intro-caption-kicker').textContent=data[0];$('intro-caption-text').textContent=data[1];}
+function showIntroStep(step){introStep=step;introElapsed=0;buildIntroScene(step);$('intro-scene-label').textContent=introLines[step].label;setIntroCaption(0);$('intro-progress-fill').style.width='0%';}
+function startIntro(){started=true;stage='intro';$('menu').classList.add('hide');$('story').classList.add('hide');$('intro-cinematic').classList.remove('hide');showIntroStep(0);}
+function finishIntro(){if(introActors.signingArm)camera.remove(introActors.signingArm);stage='feed';$('intro-cinematic').classList.add('hide');buildFeed();setStageText('CHAMBER 999','Насыпь корм в миску SCP-999. Он дружелюбный. Кликни по игре, чтобы осмотреться.');showToast('ПЕРВАЯ НОЧНАЯ СМЕНА · КАМЕРА SCP-999',3200);}
+function skipIntro(){if(stage==='intro')finishIntro();}
+function updateIntroCutscene(dt){
+ introElapsed+=dt;const t=Math.min(1,introElapsed/introDuration);const ease=t*t*(3-2*t);
+ if(introElapsed>3.55&&$('intro-caption-kicker').textContent!==introLines[introStep].lines[1][0])setIntroCaption(1);
+ $('intro-progress-fill').style.width=(t*100).toFixed(1)+'%';
+ if(introStep===0){
+  if(introActors.car){introActors.car.position.x=6-3.8*ease;introActors.car.position.z=5-22*ease;for(const w of introActors.wheels||[])w.rotation.x-=dt*5.5;}
+  const a=new THREE.Vector3(11,3,12),b=new THREE.Vector3(2.2,2.8,-5.5);camera.position.lerpVectors(a,b,ease);camera.lookAt(THREE.MathUtils.lerp(6,0,ease),THREE.MathUtils.lerp(1.2,2.2,ease),THREE.MathUtils.lerp(4,-22,ease));
+ }else if(introStep===1){
+  const a=new THREE.Vector3(0,2.45,.65),b=new THREE.Vector3(.12,2.05,-1.75);camera.position.lerpVectors(a,b,ease);camera.lookAt(0,1.7,-3.8);
+  if(introActors.signingArm){introActors.signingArm.rotation.z=Math.sin(introElapsed*7)*.09;introActors.signingArm.position.y=-.43+Math.sin(introElapsed*7)*.018;}
+  if(introActors.clerk){introActors.clerk.rotation.y=Math.sin(introElapsed*1.6)*.035;introActors.clerk.userData.armR.rotation.z=.12+Math.sin(introElapsed*3)*.10;}
+  if(introActors.badge&&introElapsed>5.1){introActors.badge.position.x=1.2+Math.min(1,(introElapsed-5.1)/1.4)*.52;}
+ }else{
+  const a=new THREE.Vector3(0,1.68,10),b=new THREE.Vector3(0,1.68,-1.3);camera.position.lerpVectors(a,b,ease);camera.lookAt(0,1.65,-8);
+  if(introActors.door&&introElapsed>4.1){const open=Math.min(1,(introElapsed-4.1)/2.0);introActors.door.position.x=3.9*open;}
+ }
+ yaw=camera.rotation.y;pitch=camera.rotation.x;
+ if(introElapsed>=introDuration){if(introStep<2)showIntroStep(introStep+1);else finishIntro();}
+}
+
+function positionPlayer(x=0,z=8,lookAtZ=-6){camera.position.set(x,1.68,z);yaw=0;pitch=0;camera.rotation.set(0,0,0);camera.lookAt(x,1.65,lookAtZ);yaw=camera.rotation.y;}
+function register(point,radius,label,fn){interactables.push({point:new THREE.Vector3(...point),radius,label,fn})}
+function buildBriefing(){clearWorld();scene.background.set(0x080c11);scene.fog=new THREE.Fog(0x080c11,14,55);ambient();corridor({length:48});box(world,0,1.6,-7,3.5,3.2,.25,mat(0x283a42));box(world,0,3.4,-7,3.7,.12,.35,mat(0x738b93));box(world,0,2.1,-6.82,1.8,.65,.02,mat(0x12242a));addLight(0,3.5,-8,0x9ac4d2,1.5,12);positionPlayer(0,12,-8);setStageText('NIGHT SHIFT · 00:47','Подойди к стойке охраны и начни смену.');register([0,1.6,-6],3,'E — Прочитать вводный инструктаж',()=>{stage='feed';buildFeed();showToast('ПЕРВАЯ НОЧНАЯ СМЕНА');});}
+function buildGoo(x=0,z=-10){
+ const g=new THREE.Group();g.position.set(x,.04,z);world.add(g);
+ const gel=mat(0xff8a30,.22,0,{transparent:true,opacity:.91,emissive:0x5b2107,emissiveIntensity:.23});
+ const gelLight=mat(0xffb24f,.28,0,{transparent:true,opacity:.82,emissive:0x8a3b09,emissiveIntensity:.34});
+ const dark=mat(0x332016,.2),white=mat(0xfff2d9,.18),shine=mat(0xffffff,.08,0,{emissive:0xffffff,emissiveIntensity:.2});
+ const puddle=sphere(g,0,.18,0,1.02,.19,.78,gel);puddle.userData.base=true;
+ const bodyGeo=new THREE.SphereGeometry(1,32,24);const pos=bodyGeo.attributes.position;
+ for(let i=0;i<pos.count;i++){const y=pos.getY(i),xv=pos.getX(i),zv=pos.getZ(i);const wob=1+.075*Math.sin(xv*8+zv*5)*Math.cos(y*7);pos.setXYZ(i,xv*wob,y*wob,zv*wob)}bodyGeo.computeVertexNormals();
+ const body=new THREE.Mesh(bodyGeo,gel);body.position.set(0,.72,-.02);body.scale.set(.73,.68,.65);body.castShadow=true;body.receiveShadow=true;g.add(body);
+ // Small jelly arms and lower lobes make it read as a friendly living slime, not a plain sphere.
+ const left=sphere(g,-.62,.57,-.03,.22,.28,.24,gelLight),right=sphere(g,.62,.57,-.03,.22,.28,.24,gelLight);
+ const lobe1=sphere(g,-.43,.31,.17,.27,.19,.3,gel),lobe2=sphere(g,.42,.3,.16,.27,.19,.3,gel);
+ const eyeL=sphere(g,-.20,.82,-.60,.075,.095,.045,white),eyeR=sphere(g,.20,.82,-.60,.075,.095,.045,white);
+ sphere(g,-.19,.82,-.644,.034,.052,.02,dark);sphere(g,.21,.82,-.644,.034,.052,.02,dark);
+ // Soft curved smile.
+ const smileCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.16,.60,-.635),new THREE.Vector3(-.08,.55,-.67),new THREE.Vector3(0,.54,-.68),new THREE.Vector3(.08,.55,-.67),new THREE.Vector3(.16,.60,-.635)]);
+ const smile=new THREE.Mesh(new THREE.TubeGeometry(smileCurve,18,.018,7,false),dark);g.add(smile);
+ sphere(g,-.34,.66,-.56,.075,.045,.025,gelLight);sphere(g,.34,.66,-.56,.075,.045,.025,gelLight);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;const bubble=sphere(g,Math.cos(a)*.52,.40+Math.sin(a*2)*.07,-.30+Math.sin(a)*.2,.045,.05,.04,shine);bubble.userData.bubble=i;}
+ g.userData={puddle,body,left,right,lobe1,lobe2,phase:Math.random()*6};goo=g;return g;
+}
+function updateGoo(dt){if(!goo)return;const t=performance.now()*.001+goo.userData.phase;const u=goo.userData;u.body.scale.y=.68+Math.sin(t*2.7)*.035;u.body.rotation.z=Math.sin(t*1.7)*.035;u.left.position.y=.57+Math.sin(t*2.2)*.045;u.right.position.y=.57+Math.sin(t*2.2+1.4)*.045;u.lobe1.scale.y=.19+Math.sin(t*3)*.025;u.lobe2.scale.y=.19+Math.sin(t*3+1)*.025;u.puddle.scale.x=1.02+Math.sin(t*1.4)*.025;}
+function buildFeed(){clearWorld();scene.background.set(0x18232b);scene.fog=new THREE.Fog(0x18232b,22,72);ambient(0xb9cbd5,.62);corridor({length:35,width:11,wallColor:0x535e64,floorColor:0x424b51,ceilingColor:0x333c42});box(world,0,2,-7,5,4,.3,mat(0x46545b));box(world,0,3.8,-7,5.3,.18,.5,mat(0x87969d));addLight(0,3.4,-9,0xd5e9f2,5.5,22);addLight(-4,3.5,-4,0xb6d5e5,3.4,17);addLight(4,3.5,-15,0xc9dce6,3.4,17);
+ // friendly orange jelly creature, stylized non-threatening
+ buildGoo(0,-10);
+ cylinderBetween(world,new THREE.Vector3(2,.05,-9),new THREE.Vector3(2,.4,-9),.48,.5,mat(0x8b8c8a));sphere(world,2,.43,-9,.47,.05,.47,mat(0x9da2a0));addLight(0,2,-11,0xf2a14b,1.2,9);positionPlayer(0,8,-9);setStageText('CHAMBER 999','Насыпь SCP-999 корм в миску. Он дружелюбный.');register([2,.6,-9],2.2,'E — Насыпать корм в миску',()=>{stage='photo';buildPhoto();showToast('SCP-999 накормлен. Пора проверить следующую камеру.');});}
+let photoRaycaster=new THREE.Raycaster(),photoFinishQueued=false;
+function buildPhoto(){
+ clearWorld();scene.background.set(0x090a0d);scene.fog=new THREE.Fog(0x090a0d,9,36);ambient(0x9eabb6,.48);
+ corridor({length:28,width:12,wallColor:0x4a5359,floorColor:0x363e44,ceilingColor:0x272e34});
+ box(world,0,1.6,-20,5.2,3.2,.3,mat(0x4a5157));box(world,0,3.4,-20,5.3,.15,.35,mat(0x69747d));
+ addLight(0,3.5,-5,0xc3d8e2,5.2,22);addLight(-4,3.5,-17,0xaec8d4,3.6,18);
+ entity=buildSCP({x:0,z:-11,sitting:true,scale:1.08});entity.root.rotation.y=Math.PI;
+ positionPlayer(0,8,-10);camera.lookAt(0,2.48,-11);yaw=camera.rotation.y;pitch=camera.rotation.x;photos=0;photoFinishQueued=false;$('progress').style.width='0%';
+ setStageText('CONTAINMENT 096','Наведи центральный прицел на Скромника и нажми P. Сделай три снимка.');
+}
+function photoTargetVisible(){
+ if(stage!=='photo'||!entity)return false;
+ const target=new THREE.Vector3(entity.root.position.x,entity.root.position.y+2.05,entity.root.position.z);
+ const to=new THREE.Vector3().subVectors(target,camera.position);const distance=to.length();
+ if(distance>30)return false;
+ const forward=camera.getWorldDirection(new THREE.Vector3()).normalize();
+ if(forward.dot(to.normalize())<.955)return false;
+ photoRaycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+ const meshes=[];entity.root.traverse(o=>{if(o.isMesh&&o.visible)meshes.push(o)});
+ const hits=photoRaycaster.intersectObjects(meshes,false);
+ // The aim cone is the reliable fallback for a thin model or a frame between matrix updates.
+ return (hits.length>0&&hits[0].distance<=30)||forward.dot(to)>.972;
+}
+function takePhoto(){
+ if(stage!=='photo'||!entity)return;
+ if(!photoTargetVisible()){showToast('НАВЕДИ ПРИЦЕЛ ПРЯМО НА СКРОМНИКА',1200);return;}
+ if(photoFinishQueued)return;
+ photos=Math.min(3,photos+1);$('progress').style.width=(photos/3*100)+'%';playShutter();
+ const f=$('flash');f.style.background='rgba(255,255,255,.82)';f.style.opacity='.72';setTimeout(()=>{f.style.opacity='0'},95);
+ showToast(`СНИМОК ${photos}/3`,900);
+ if(photos>=3){photoFinishQueued=true;playScreamSound();setTimeout(()=>{if(stage==='photo')lookAtEntity()},1050);}
+}
+
+function lookAtEntity(){
+ // Three successful photos trigger a delayed breach, not an instant jumpscare.
+ if(stage!=='photo'||!entity)return;
+ stage='photoReaction';
+ setStageText('CONTAINMENT BREACH','Ты опускаешь фотоаппарат. Из-за двери доносится глухой металлический скрежет…');
+ showToast('Ты опускаешь фотоаппарат. Из-за двери доносится глухой металлический скрежет…',2400);
+ // Give the player a short beat to understand that something has changed.
+ const fade=$('fade');fade.style.transition='opacity .65s';
+ setTimeout(()=>{
+  if(stage!=='photoReaction')return;
+  fade.style.opacity='1';
+  setTimeout(()=>{
+   if(stage!=='photoReaction')return;
+   buildChase();
+   fade.style.opacity='0';
+  },700);
+ },1850);
+}
+function doorBurst(){const d=$('flash');d.style.background='radial-gradient(circle at center,rgba(255,255,255,.16),rgba(165,20,20,.45))';d.style.opacity='.5';setTimeout(()=>{d.style.opacity='0';},260);}
+function buildChase(){
+ stage='chase';dead=false;
+ $('fade').style.transition='opacity 1.5s';
+ clearWorld();scene.background.set(0x050609);scene.fog=new THREE.Fog(0x050609,8,48);ambient(0x77828d,.30);
+ corridor({length:58,width:8,wallColor:0x3e474e,floorColor:0x30373d,ceilingColor:0x252c32});
+ // Player faces the exit. SCP-096 starts far behind, initially swallowed by the darkness.
+ positionPlayer(0,10,-8);
+ entity=buildSCP({x:0,z:29,sitting:false,scale:1.16});entity.root.rotation.y=0;
+ entity.root.visible=false;entity.root.scale.setScalar(.035);
+ setStageText('BREACH · RUN','За спиной раздаётся крик. Скромник появляется из темноты! Беги к аварийному выходу!');
+ stageTime=0;lastScream=performance.now()*.001;chaseReveal=3.05;chaseRevealElapsed=0;chaseRevealScreamPlayed=false;
+}
+let stageTime=0;
+function buildForest(){clearWorld();scene.background.set(0x030907);scene.fog=new THREE.Fog(0x07100a,9,42);ambient(0x81907f,.14);const ground=box(world,0,-.22,-23,48,.4,60,mat(0x1b251b));for(let i=0;i<95;i++){let x=(Math.random()-.5)*42,z=-4-Math.random()*48;let trunk=cylinderBetween(world,new THREE.Vector3(x,0,z),new THREE.Vector3(x,Math.random()*2+3,z),.12,.08,mat(0x30291f),7);for(let j=0;j<3;j++){const c=sphere(world,x,2.6+j*.55,z,.8-j*.12,1-j*.16,.8-j*.12,mat(j===0?0x1e3324:0x263d2b));}}for(let i=0;i<20;i++){const leaf=sphere(world,(Math.random()-.5)*9,.05,-8-Math.random()*22,.24,.05,.35,M.leaf);leaf.rotation.y=Math.random()*3}
+ entity=buildSCP({x:0,z:-23,sitting:false,scale:1.05});entity.root.rotation.y=.3;addLight(0,2,-23,0xa0b2a1,.45,10);
+ // glowing goggles in leaf pile
+ forestItem=new THREE.Group();forestItem.position.set(3,.25,-13);world.add(forestItem);sphere(forestItem,0,0,0,.55,.13,.3,mat(0x4a5d6e));for(let x of [-.25,.25]){const lens=sphere(forestItem,x,.08,-.08,.17,.12,.08,mat(0x75b9df,.25,.3,{emissive:0x2d9bd0,emissiveIntensity:1.3}));}addLight(3,.65,-13,0x6dc5ff,.9,5);positionPlayer(0,9,-10);setStageText('FOREST · 02:13','Найди защитные очки среди листьев. Не теряй время.');register([3,.5,-13],2.3,'E — Поднять защитные очки',()=>{hasGoggles=true;world.remove(forestItem);if(entity){world.remove(entity.root);entity=null}stage='return';showToast('Очки надеты. Скромник исчез.');speak('Фух, не такую смену я представлял.');setTimeout(buildReturn,2900)});}
+function buildReturn(){
+ stage='return';hasUV=false;uvOn=false;scp096Blinded=false;returnGraceUntil=performance.now()+8000;
+ if(heldUV){heldUV.visible=false;}
+ clearWorld();scene.background.set(0x080a0d);scene.fog=new THREE.Fog(0x080a0d,15,58);ambient(0x9eabb3,.36);
+ corridor({length:48,width:9,height:4.2,wallColor:0x3d444a,floorColor:0x303236,ceilingColor:0x20262b,redMarks:true});
+ // More visible aftermath: wall splashes, floor pools and scattered torn uniforms.
+ const blood=mat(0x7b1018,.82),bloodDark=mat(0x3b0d12,.96),fabricBlue=mat(0x243747,.94),fabricGray=mat(0x777e81,.98),fabricWhite=mat(0xb4b7b2,.98),badge=mat(0x9ca9aa,.5,.15);
+ for(let i=0;i<38;i++){
+  const side=i%2?1:-1,z=-4-Math.random()*40,y=.35+Math.random()*2.35;
+  const stain=sphere(world,side*4.48,y,z,.027,.16+Math.random()*.25,.15+Math.random()*.34,blood);stain.rotation.x=(Math.random()-.5)*.8;
+  const drip=box(world,side*4.49,y-.26,z,.028,.35+Math.random()*.6,.04,bloodDark,false);drip.rotation.z=(Math.random()-.5)*.18;
+ }
+ for(let i=0;i<15;i++){const z=-5-Math.random()*39,x=(Math.random()-.5)*6;const pool=sphere(world,x,.018,z,.2+Math.random()*.42,.022,.28+Math.random()*.5,i%3?blood:bloodDark);pool.rotation.y=Math.random()*Math.PI;}
+ function fallenUniform(x,z,rot,variant=0){
+  const g=new THREE.Group();g.position.set(x,.08,z);g.rotation.y=rot;world.add(g);const shirt=variant%2?fabricGray:fabricBlue;
+  box(g,0,.18,0,.62,.22,.48,shirt);box(g,0,.30,-.015,.48,.12,.36,shirt);
+  box(g,-.39,.17,0,.25,.15,.23,shirt).rotation.z=-.28;box(g,.39,.17,0,.25,.15,.23,shirt).rotation.z=.28;
+  box(g,-.16,.06,.38,.20,.12,.72,variant%2?fabricGray:fabricBlue);box(g,.16,.06,.38,.20,.12,.72,variant%2?fabricGray:fabricBlue);
+  box(g,-.16,.045,.76,.22,.09,.32,mat(0x171b20));box(g,.16,.045,.76,.22,.09,.32,mat(0x171b20));box(g,.15,.26,-.252,.15,.1,.018,badge,false);
+  const smear=sphere(g,0,.312,-.04,.22,.014,.15,blood);smear.rotation.y=.2;return g;
+ }
+ fallenUniform(-2.2,-11,.75,0);fallenUniform(2.4,-19,-.65,1);fallenUniform(-1.9,-31,1.9,0);fallenUniform(2.2,-39,.3,1);
+ const helmet=sphere(world,2.1,.16,-14,.22,.14,.23,mat(0x303a42));helmet.rotation.z=.35;
+ box(world,-2,.42,-27,.72,.08,.48,mat(0x646c70));for(let x of [-2.27,-1.73])sphere(world,x,.12,-27,.09,.09,.09,mat(0x171b20));
+ // Player begins beside the flashlight. It is not hidden behind the starting position.
+ positionPlayer(0,-1.25,-9);
+ entity=buildSCP({x:0,z:-23,sitting:false,scale:1.12});entity.root.rotation.y=Math.PI;
+ uvItem=new THREE.Group();uvItem.position.set(0,.82,-3.65);world.add(uvItem);
+ const itemBody=box(uvItem,0,0,0,.16,.18,.52,mat(0x202a34,.45,.25));itemBody.rotation.x=.15;
+ sphere(uvItem,0,.01,-.28,.085,.085,.045,mat(0x8bcfff,.18,.1,{emissive:0x397de8,emissiveIntensity:2}));
+ addLight(0,1.05,-3.8,0x6b9ff0,2.1,8);
+ setStageText('RETURN TO SITE · 03:02','Фонарик прямо перед тобой. Нажми E, чтобы взять его; затем U, чтобы включить. Скромник пока не двигается.');
+ register([0,.82,-3.65],4.2,'E — ВЗЯТЬ УФ-ФОНАРИК',()=>{
+  hasUV=true;world.remove(uvItem);createHeldFlashlight();showToast('УФ-ФОНАРИК ВЗЯТ · НАЖМИ U, ЧТОБЫ ВКЛЮЧИТЬ');
+ });
+ register([0,1.6,-43],4,'E — Войти в камеру SCP-999',()=>{if(scp096Blinded){stage='last999';if(heldUV)heldUV.visible=false;buildLast999()}else{showToast('Сначала ослепи Скромника ультрафиолетом!')}});
+}
+function createHeldFlashlight(){
+ if(heldUV){camera.remove(heldUV);}
+ heldUV=new THREE.Group();heldUV.position.set(.36,-.30,-.62);heldUV.rotation.set(-.10,-.08,-.12);camera.add(heldUV);
+ const bodyMat=mat(0x1d2630,.38,.35),rimMat=mat(0x8999a6,.3,.5),lensMat=mat(0x8fcfff,.18,.15,{emissive:0x317fe8,emissiveIntensity:1.0});
+ const handle=box(heldUV,0,-.015,0,.12,.14,.43,bodyMat);handle.rotation.x=-.08;
+ const bezel=cylinderBetween(heldUV,new THREE.Vector3(0,0,-.16),new THREE.Vector3(0,0,-.27),.09,.09,rimMat,16);
+ heldUVLens=sphere(heldUV,0,0,-.285,.064,.064,.018,lensMat);
+ heldUVBeam=new THREE.Mesh(new THREE.ConeGeometry(1.65,5.2,28,1,true),new THREE.MeshBasicMaterial({color:0x7cbbff,transparent:true,opacity:.105,depthWrite:false,side:THREE.DoubleSide}));
+ heldUVBeam.rotation.x=Math.PI/2;heldUVBeam.position.set(0,0,-2.85);heldUV.add(heldUVBeam);heldUVBeam.visible=false;
+ heldUVSpot=new THREE.SpotLight(0x80baff,0,21,Math.PI/7,.38,1.2);heldUVSpot.position.set(0,0,-.18);
+ const target=new THREE.Object3D();target.position.set(0,0,-14);heldUV.add(target);heldUVSpot.target=target;heldUV.add(heldUVSpot);
+ heldUV.visible=true;
+}
+function updateHeldFlashlight(){
+ if(!heldUV)return;
+ const show=hasUV&&stage==='return';heldUV.visible=show;
+ if(heldUVBeam)heldUVBeam.visible=show&&uvOn;
+ if(heldUVSpot)heldUVSpot.intensity=show&&uvOn?12:0;
+ if(heldUVLens&&heldUVLens.material)heldUVLens.material.emissiveIntensity=uvOn?3.5:1.0;
+}
+function buildLast999(){clearWorld();scene.background.set(0x101820);scene.fog=new THREE.Fog(0x101820,12,39);ambient(0xa6b8c2,.34);corridor({length:24,width:11,wallColor:0x465159,floorColor:0x333b41,ceilingColor:0x252d33});addLight(0,3.6,-9,0xc9dce6,3.4,18);box(world,0,2,-8,6,4,.35,mat(0x41494e));positionPlayer(0,8,-8);buildGoo(0,-11);heartbeat=false;setStageText('CHAMBER 999 · LOCKDOWN','Запри дверь. Посмотри на SCP-999, а затем снова отвернись.');register([0,1.5,-6],3,'E — Закрыть дверь на замок',()=>{showToast('ДВЕРЬ ЗАПЕРТА');setTimeout(()=>{if(stage==='last999'){if(goo){world.remove(goo);goo=null;}entity=buildSCP({x:3.15,z:-10,sitting:false,scale:1.02});entity.root.rotation.y=Math.PI;entity.head.rotation.x=-.22;entity.leftShoulder.rotation.x=.12;entity.rightShoulder.rotation.x=.12;heartbeat=true;showToast('...почему в углу кто-то стоит?');setTimeout(()=>{if(stage==='last999')faint()},3900)}},1700)});}
+function faint(){stage='hospital';heartbeat=false;const f=$('fade');f.style.opacity='1';setTimeout(()=>{buildHospital();f.style.opacity='0'},1800)}
+function makeHospitalDoctor(x,z,role='doctor'){
+ const root=new THREE.Group();root.position.set(x,0,z);root.rotation.y=Math.PI;world.add(root);
+ const coat=mat(role==='doctor'?0xe6e9e9:0x9abdc1),shirt=mat(role==='doctor'?0x78909a:0x385c66),skin=mat(0xc99579),hair=mat(role==='doctor'?0x343238:0x5a4639),dark=mat(0x20272c),shoe=mat(0x303940);
+ box(root,0,1.22,0,.78,1.05,.4,coat);box(root,0,1.24,.215,.34,.82,.025,shirt);box(root,0,.63,0,.55,.25,.34,dark);
+ const head=sphere(root,0,1.98,0,.245,.31,.23,skin);sphere(root,0,2.19,-.015,.25,.13,.24,hair);
+ // Face points toward the patient (local +Z, rotated toward -Z by the root).
+ sphere(root,-.085,2.01,.205,.026,.025,.018,dark);sphere(root,.085,2.01,.205,.026,.025,.018,dark);sphere(root,0,1.94,.229,.035,.045,.03,skin);
+ const arms=[];
+ for(const side of [-1,1]){
+  const shoulder=new THREE.Group();shoulder.position.set(side*.43,1.67,0);root.add(shoulder);
+  box(shoulder,0,-.27,0,.19,.58,.2,coat);
+  const elbow=new THREE.Group();elbow.position.set(0,-.55,0);shoulder.add(elbow);box(elbow,0,-.23,0,.16,.48,.17,coat);sphere(elbow,0,-.5,.015,.09,.09,.09,skin);
+  arms.push({shoulder,elbow,side});
+ }
+ for(const side of [-1,1]){box(root,side*.17,.32,0,.22,.62,.25,shirt);box(root,side*.17,.08,.08,.25,.13,.4,shoe)}
+ return {root,head,arms,role};
+}
+function buildHospital(){
+ clearWorld();hospitalPhase='lying';stage='hospital';scene.background.set(0xbac7ce);scene.fog=new THREE.Fog(0xbac7ce,22,55);ambient(0xd9e4e9,.72);
+ const wall=mat(0xc8d1d5),floor=mat(0x84939a),trim=mat(0x73838b),white=mat(0xf0f2f1),metal=mat(0x71818a,.45,.55),glass=mat(0x8db8c8,.22,.05,{emissive:0x24414b,emissiveIntensity:.18});
+ // A proper closed patient room, not a corridor.
+ box(world,0,-.18,0,14,.36,24,floor,false);box(world,0,4.25,0,14,.25,24,white,false);
+ box(world,-7,2,0,.28,4,24,wall);box(world,7,2,0,.28,4,24,wall);box(world,0,2,-12,14,4,.28,wall);box(world,-5.15,2,12,3.7,4,.28,wall);box(world,5.15,2,12,3.7,4,.28,wall);box(world,0,3.82,12,3.3,.36,.28,wall);
+ for(const x of [-6.72,6.72])box(world,x,.18,0,.12,.22,23,trim,false);
+ // Frosted observation window and blinds on the left wall.
+ box(world,-6.82,2.55,-4.2,.06,1.8,4.2,glass,false);for(let y=1.8;y<3.45;y+=.22)box(world,-6.77,y,-4.2,.07,.035,4.15,trim,false);
+ // Overhead clinical ceiling lights.
+ for(const z of [-7,-1,5]){box(world,0,4.08,z,3.2,.06,1.15,mat(0xffffff,.25,0,{emissive:0xffffff,emissiveIntensity:.65}),false);addLight(0,3.78,z,0xe8f5ff,3.8,17)}
+ // Bed and visible blanket from the patient's first-person viewpoint.
+ const bedFrame=mat(0x9caab1,.45,.25),mattress=mat(0xf2f3f0),blanket=mat(0x9bb7c8),pillow=mat(0xfafafa);
+ box(world,0,.53,-1.7,2.9,.25,4.9,bedFrame);box(world,0,.82,-1.7,2.78,.34,4.72,mattress);
+ for(const x of [-1.26,1.26])for(const z of [-3.75,.35])cylinderBetween(world,new THREE.Vector3(x,.08,z),new THREE.Vector3(x,.72,z),.055,.055,metal);
+ box(world,0,1.02,-.28,1.95,.13,2.35,blanket);box(world,0,1.02,-3.78,1.65,.18,.72,pillow);
+ box(world,-1.47,1.02,-1.7,.08,.38,4.3,metal);box(world,1.47,1.02,-1.7,.08,.38,4.3,metal);
+ box(world,0,1.35,-4.15,3.1,1.05,.18,bedFrame);
+ // Two hands resting over the blanket help sell the lying-down viewpoint.
+ sphere(world,-.43,1.13,-.05,.11,.07,.19,mat(0xc99579));sphere(world,.43,1.13,-.05,.11,.07,.19,mat(0xc99579));
+ // Bedside table and a monitor with a calm green trace.
+ box(world,-2.55,.65,-1.6,1.15,1.25,.85,mat(0x9ba7ac));box(world,-2.55,1.45,-1.6,1.02,.68,.12,mat(0x202a30));box(world,-2.55,1.47,-1.525,.82,.46,.025,mat(0x173b38,.3,0,{emissive:0x1d7d67,emissiveIntensity:.8}));
+ for(let i=0;i<7;i++)box(world,-2.86+i*.1,1.48+Math.sin(i*1.4)*.08,-1.49,.07,.025,.012,mat(0x8dffbd,.25,0,{emissive:0x45ff97,emissiveIntensity:1.5}),false);
+ // IV stand and hanging bag.
+ cylinderBetween(world,new THREE.Vector3(2.45,.12,-1.2),new THREE.Vector3(2.45,3.25,-1.2),.035,.035,metal);cylinderBetween(world,new THREE.Vector3(2.08,3.18,-1.2),new THREE.Vector3(2.82,3.18,-1.2),.025,.025,metal);box(world,2.62,2.7,-1.2,.42,.66,.16,glass);
+ // Sliding exit doors at the far end of the ward.
+ const leftDoor=box(world,-.78,1.65,11.62,1.5,3.05,.16,mat(0xdde3e5));const rightDoor=box(world,.78,1.65,11.62,1.5,3.05,.16,mat(0xdde3e5));hospitalDoorPanels={left:leftDoor,right:rightDoor};
+ box(world,0,3.62,11.55,1.65,.32,.12,mat(0x233d43));box(world,0,3.62,11.47,1.3,.12,.025,mat(0x9af0c0,.3,0,{emissive:0x3aab72,emissiveIntensity:1.2}));
+ // Two doctors are visibly present beside the bed and react when the patient wakes.
+ hospitalDoctors=[makeHospitalDoctor(-1.65,2.55,'doctor'),makeHospitalDoctor(1.65,3.45,'nurse')];
+ camera.position.set(0,1.22,-3.12);camera.rotation.order='YXZ';camera.lookAt(0,1.55,2.7);yaw=camera.rotation.y;pitch=camera.rotation.x;
+ setStageText('БОЛЬНИЦА · 09:26','Ты лежишь на больничной койке. Два медика стоят рядом.');$('hint').textContent='E — Приподняться и встать · WASD — движение после подъёма · Мышь — осмотр';
+ speak('О, очнулся наконец-то!');showToast('Врач: «О, очнулся наконец-то!»',3600);
+ register([0,1.2,-3.0],2.65,'E — Приподняться и встать с койки',()=>{
+  if(hospitalPhase!=='lying')return;hospitalPhase='standingUp';hospitalStandElapsed=0;hospitalStandStart=camera.position.clone();interactables.length=0;showToast('Ты медленно садишься на кровати...',1800);
+ });
+}
+function updateHospital(dt){
+ const t=performance.now()*.001;
+ for(const d of hospitalDoctors){d.head.rotation.y=Math.sin(t*.8+(d.role==='nurse'?1:0))*.06;d.arms.forEach((a,i)=>{const gesture=d.role==='doctor'&&i===1?-.22:0;a.shoulder.rotation.z=(a.side<0?-.035:.035)+gesture+Math.sin(t*1.15+i)*.045;a.elbow.rotation.x=.08+Math.sin(t*.9+i)*.035;});}
+ if(hospitalPhase==='standingUp'){
+  hospitalStandElapsed+=dt;const q=THREE.MathUtils.clamp(hospitalStandElapsed/1.65,0,1),ease=q*q*(3-2*q);
+  camera.position.lerpVectors(hospitalStandStart,new THREE.Vector3(0,1.68,-1.25),ease);camera.lookAt(0,1.55,2.6);yaw=camera.rotation.y;pitch=camera.rotation.x;
+  if(q>=1){hospitalPhase='standing';setStageText('БОЛЬНИЦА · 09:31','Доктора разрешили тебе уйти. Иди к выходу из палаты.');$('hint').textContent='WASD — движение · Shift — идти быстрее · E — открыть выход';showToast('Доктор: «Можешь идти домой. Береги себя».',3300);speak('Можешь идти домой. Береги себя.');register([0,1.5,10.8],2.7,'E — Выйти из больницы',()=>{if(hospitalPhase!=='standing')return;hospitalPhase='leaving';hospitalStandElapsed=0;interactables.length=0;showToast('Двери палаты открываются...',1400);});}
+ }
+ if(hospitalPhase==='leaving'){
+  hospitalStandElapsed+=dt;const q=THREE.MathUtils.clamp(hospitalStandElapsed/1.15,0,1);
+  if(hospitalDoorPanels){hospitalDoorPanels.left.position.x=-.78-q*1.15;hospitalDoorPanels.right.position.x=.78+q*1.15;}
+  if(q>=1&&!hospitalTransitionQueued){hospitalTransitionQueued=true;$('fade').style.opacity='1';setTimeout(()=>{if(stage==='hospital'){stage='home';buildHome();$('fade').style.opacity='0';}},650);}
+ }
+}
+function triggerHomeExit(){
+ if(homeExitStarted||(stage!=='homeReveal'&&stage!=='homeEscape'))return;homeExitStarted=true;stage='homeExit';
+ showToast('Ты вырываешься из дома...',1700);if(homeExitDoor)homeExitDoor.position.x=2.1;
+ $('fade').style.opacity='1';setTimeout(()=>{if(stage==='homeExit'){buildBackrooms();$('fade').style.opacity='0';}},750);
+}
+function buildHome(){
+ // The home sequence is also the Backrooms checkpoint. Rebuilding this room
+ // must restore the playable home state, not leave the player in 'jumpscare'.
+ for(const k in keys)keys[k]=false;
+ stage='home';dead=false;heartbeat=false;uvOn=false;scp096Blinded=false;
+ document.exitPointerLock?.();
+ $('hud').classList.remove('hide');$('end').classList.add('hide');
+ clearWorld();scene.background.set(0x090a10);scene.fog=new THREE.Fog(0x090a10,10,38);ambient(0x8b8e9b,.24);
+ corridor({length:30,width:12,wallColor:0x42414a,floorColor:0x33323a,ceilingColor:0x25252d});
+ box(world,0,-.16,9,12,.3,20,mat(0x33323a),false);
+ // Bedroom and bed: the player wakes facing the room, with SCP-096 seated nearby.
+ box(world,0,1.45,-8,5,2.9,.25,mat(0x504750));
+ box(world,0,.6,-6,3.6,.45,2.2,mat(0x34313a));
+ box(world,0,1.05,-6,3.5,.1,2.2,mat(0x9b9ba0));
+ box(world,-2.25,.55,-6,.65,1.1,.65,mat(0x51464b));
+ sphere(world,-2.25,1.14,-6,.11,.08,.11,mat(0xe4c57c));
+ // The front door is at the far end of the house corridor (negative Z).
+ if(door){homeExitDoor=door;homeExitDoor.material=mat(0x302b30);homeExitDoor.position.y=1.62;}
+ box(world,-1.82,1.55,-29.12,.18,3.25,.28,mat(0x4b4145));
+ box(world,1.82,1.55,-29.12,.18,3.25,.28,mat(0x4b4145));
+ box(world,0,3.22,-29.12,3.82,.18,.28,mat(0x4b4145));
+ addLight(0,3.35,-26.4,0xd4b28b,1.35,12);
+ const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;
+ const ctx=signCanvas.getContext('2d');ctx.fillStyle='#242126';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#c9a56d';ctx.lineWidth=7;ctx.strokeRect(7,7,498,114);ctx.fillStyle='#f0dfc5';ctx.font='bold 62px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ВЫХОД',256,65);
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas)}));sign.position.set(0,2.72,-28.92);world.add(sign);
+ entity=buildSCP({x:0,z:-7,sitting:true,scale:1.02});entity.root.position.y=.55;entity.root.rotation.y=0;
+ positionPlayer(0,8,-7);setStageText('HOME · 23:48','Ты снова дома. Скромник сидит на кровати. Подойди к нему...');
+ $('hint').textContent='WASD — движение · Кликни по игре для мыши · SHIFT + W — бежать · E — взаимодействие';
+ $('progress').style.width='0%';$('prompt').style.display='none';
+ register([0,1.3,-4],4.8,'E — Подойти к кровати',()=>{
+  if(stage!=='home')return;
+  interactables.length=0;homeExitStarted=false;homeRevealElapsed=0;homeRevealLastCountdown=-1;homeRevealStartYaw=entity?entity.root.rotation.y:0;
+  stage='homeReveal';
+  setStageText('HOME · 4 СЕКУНДЫ','Скромник медленно убирает руки от лица и поворачивается к тебе. БЕГИ К ВЫХОДУ!');
+  showToast('ОН НАЧИНАЕТ ДВИГАТЬСЯ… У ТЕБЯ 4 СЕКУНДЫ, ЧТОБЫ УБЕЖАТЬ!',3900);
+  $('hint').textContent='WASD — движение · SHIFT — бежать · E — открыть выход';
+  register([0,1.5,-25.6],5.0,'E — ОТКРЫТЬ ВЫХОД',triggerHomeExit);
+ });
+}
+function buildBackrooms(){
+ for(const k in keys)keys[k]=false;
+ // This transition used to leave stage='homeExit'. Since movement is disabled
+ // during homeExit, the player appeared frozen in the Backrooms. Set the new
+ // gameplay stage before rebuilding the world so movement and SCP pursuit run.
+ stage='backrooms';
+ clearWorld();
+ scene.background.set(0xb7a96a);scene.fog=new THREE.Fog(0xaaa06e,12,55);ambient(0xffedb5,.45);
+ corridor({length:75,width:17,height:4,wallColor:0xc2b777,floorColor:0x8e805c,ceilingColor:0xd0c58f,backrooms:true});
+ for(let z=-10;z>-66;z-=13){for(let x of [-6.5,6.5]){box(world,x,1.9,z,1.2,3.8,2.2,mat(0xb8ac74));}}
+ // Spawn fully inside the corridor, facing down the long yellow hallway.
+ positionPlayer(0,-5,-13);
+ // SCP-096 begins behind the player, motionless for three seconds.
+ entity=buildSCP({x:0,z:7,sitting:false,scale:1.2});
+ entity.root.rotation.y=0;backroomsWaitElapsed=0;backroomsWaitLastCountdown=-1;backroomsRoarPlayed=false;
+ stageTime=0;lastScream=0;dead=false;heartbeat=false;
+ $('hud').classList.remove('hide');
+ setStageText('BACKROOMS · LEVEL 0','Скромник стоит вдалеке. У тебя есть 3 секунды, прежде чем он начнёт погоню.');
+ $('hint').textContent='WASD — движение · Мышь — осмотр · Shift — ускориться';
+ showToast('ОН ЗАМЕР В КОНЦЕ КОРИДОРА… У ТЕБЯ 3 СЕКУНДЫ!',3000);
+}
+function showToast(t,d=2300){$('toast').textContent=t;$('toast').style.opacity='1';toastUntil=performance.now()+d}
+function updateToast(){if(performance.now()>toastUntil)$('toast').style.opacity='0'}
+function playShutter(){if(!audioCtx)return;const now=audioCtx.currentTime;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.setValueAtTime(1100,now);o.frequency.exponentialRampToValueAtTime(350,now+.08);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.14,now+.008);g.gain.exponentialRampToValueAtTime(.0001,now+.13);o.connect(g).connect(audioCtx.destination);o.start(now);o.stop(now+.14)}
+let audioCtx=null;function startAudio(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)()}if(audioCtx.state==='suspended')audioCtx.resume()}
+let fallbackScreamPlaying=false;
+function fallbackScream(){
+ if(fallbackScreamPlaying)return;fallbackScreamPlaying=true;
+ try{
+  startAudio();const ctx=audioCtx,now=ctx.currentTime,duration=1.55;
+  const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(1850,now);filter.frequency.exponentialRampToValueAtTime(720,now+duration);filter.Q.value=1.2;
+  const osc=ctx.createOscillator(),sub=ctx.createOscillator(),gain=ctx.createGain();osc.type='sawtooth';sub.type='triangle';
+  osc.frequency.setValueAtTime(210,now);osc.frequency.exponentialRampToValueAtTime(760,now+.32);osc.frequency.exponentialRampToValueAtTime(390,now+1.05);osc.frequency.exponentialRampToValueAtTime(235,now+duration);
+  sub.frequency.setValueAtTime(105,now);sub.frequency.exponentialRampToValueAtTime(380,now+.32);sub.frequency.exponentialRampToValueAtTime(125,now+duration);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.13,now+.06);gain.gain.setValueAtTime(.10,now+.42);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  osc.connect(filter);sub.connect(filter);filter.connect(gain).connect(ctx.destination);osc.start(now);sub.start(now);osc.stop(now+duration);sub.stop(now+duration);
+  setTimeout(()=>{fallbackScreamPlaying=false},1700);
+ }catch(e){fallbackScreamPlaying=false;showToast('Не удалось воспроизвести звук Скромника.',2200)}
+}
+function playScreamSound(){
+ startAudio();const audio=$('scp096-scream');
+ if(!audio){fallbackScream();return;}
+ try{audio.pause();audio.currentTime=0;audio.volume=1;const playPromise=audio.play();if(playPromise&&playPromise.catch)playPromise.catch(()=>fallbackScream());}
+ catch(e){fallbackScream();}
+}
+function originalScream(){
+ if(entity){const r=entity;r.jaw.rotation.x=-.82;r.mouth.scale.set(.12,.22,.06);}
+ playScreamSound();
+}
+function heartbeatSound(){if(!audioCtx||!heartbeat)return;const now=audioCtx.currentTime;for(let i=0;i<2;i++){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=58;g.gain.setValueAtTime(.001,now+i*.25);g.gain.exponentialRampToValueAtTime(.11,now+i*.25+.03);g.gain.exponentialRampToValueAtTime(.001,now+i*.25+.15);o.connect(g).connect(audioCtx.destination);o.start(now+i*.25);o.stop(now+i*.25+.16)}}
+let hbClock=0;
+function speak(text){try{if(!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.rate=.88;u.pitch=.75;const voices=speechSynthesis.getVoices();const v=voices.find(v=>/ru/i.test(v.lang)&&/male|муж/i.test(v.name))||voices.find(v=>/ru/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function setFaceScream(){
+ if(!entity)return;
+ const white=mat(0xffffff,.16,0,{emissive:0xffffff,emissiveIntensity:2.8});
+ entity.mouth.scale.set(.14,.28,.065);entity.jaw.rotation.x=-.95;entity.eyeL.material=white;entity.eyeR.material=white;
+ entity.torso.rotation.x=-.20;entity.leftShoulder.rotation.x=-.75;entity.rightShoulder.rotation.x=-.75;
+ entity.leftShoulder.rotation.z=.35;entity.rightShoulder.rotation.z=-.35;
+ entity.leftFore.rotation.x=.35;entity.rightFore.rotation.x=.35;
+}
+function jumpscare(){
+ if(dead)return;
+ dead=true;const caughtStage=stage;stage='jumpscare';
+ if(entity){
+  setFaceScream();
+  const forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion).normalize();
+  const pos=camera.position.clone().addScaledVector(forward,1.28);
+  const target=camera.position.clone();
+  entity.root.scale.setScalar(1.55);
+  entity.root.position.set(pos.x,camera.position.y-2.62*1.55,pos.z);
+  const dx=target.x-pos.x,dz=target.z-pos.z;entity.root.rotation.y=Math.atan2(-dx,-dz);
+ }
+ originalScream();
+ const f=$('flash');f.style.background='radial-gradient(ellipse at center,rgba(0,0,0,0) 12%,rgba(82,0,8,.35) 58%,rgba(15,0,0,.88) 100%)';f.style.opacity='.96';shake=1.45;
+ setTimeout(()=>{
+  f.style.opacity='0';const fade=$('fade');fade.style.opacity='1';
+  setTimeout(()=>{
+   dead=false;heartbeat=false;
+   if(caughtStage==='return')buildReturn();
+   else if(caughtStage==='backrooms'){buildHome();showToast('Скромник поймал тебя. Ты снова дома — он опять сидит на кровати.',4200);}
+   else if(caughtStage==='homeEscape')buildHome();
+   else if(caughtStage==='chase')buildChase();
+   else buildReturn();
+   fade.style.opacity='0';
+  },850);
+ },1150);
+}
+function finishGame(){stage='end';document.exitPointerLock?.();$('hud').classList.add('hide');$('end').classList.remove('hide')}
+function currentPrompt(){if(stage==='intro'||stage==='end'){ $('prompt').style.display='none';return null;}let best=null,bestD=999;for(const it of interactables){const d=camera.position.distanceTo(it.point);if(d<it.radius&&d<bestD){best=it;bestD=d}}let msg='';if(stage==='photo')msg=photoTargetVisible()?'P — СФОТОГРАФИРОВАТЬ СКРОМНИКА': 'Наведи прицел на Скромника · P — фото';else if(best)msg=best.label;$('prompt').style.display=msg?'block':'none';$('prompt').textContent=msg;return best}
+function interact(){if(stage==='photo'){takePhoto();return;}const best=currentPrompt();if(best)best.fn();}
+function toggleUV(){if(!hasUV){showToast('СНАЧАЛА ПОДНИМИ ФОНАРИК ПЕРЕД СОБОЙ (E)');return;}if(stage!=='return'){showToast('ФОНАРИК МОЖНО ИСПОЛЬЗОВАТЬ НА БАЗЕ');return;}uvOn=!uvOn;updateHeldFlashlight();showToast(uvOn?'УФ-ФОНАРИК ВКЛЮЧЁН · НАВЕДИ ЛУЧ НА СКРОМНИКА':'УФ-ФОНАРИК ВЫКЛЮЧЕН');}
+function uvCheck(){
+ if(!entity||!uvOn||!hasUV||scp096Blinded||stage!=='return')return;
+ const to=new THREE.Vector3(entity.root.position.x-camera.position.x,1.85-camera.position.y,entity.root.position.z-camera.position.z);
+ const dist=to.length();to.normalize();const forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion).normalize();
+ if(dist<25&&forward.dot(to)>.72){
+  scp096Blinded=true;entity.root.rotation.y=Math.atan2(-(camera.position.x-entity.root.position.x),-(camera.position.z-entity.root.position.z));
+  entity.torso.rotation.x=.72;entity.neck.rotation.x=-.7;entity.head.rotation.x=.55;
+  entity.leftShoulder.rotation.x=1.25;entity.rightShoulder.rotation.x=1.25;entity.leftShoulder.rotation.z=.5;entity.rightShoulder.rotation.z=-.5;
+  entity.leftFore.rotation.x=1.8;entity.rightFore.rotation.x=1.8;
+  showToast('СКРОМНИК ЗАКРЫЛ ЛИЦО! БЫСТРО ПРОБЕГАЙ МИМО!');
+ }
+}
+function move(dt){const forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);forward.y=0;forward.normalize();const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);right.y=0;right.normalize();let dir=new THREE.Vector3();if(keys.KeyW||keys.ArrowUp)dir.add(forward);if(keys.KeyS||keys.ArrowDown)dir.sub(forward);if(keys.KeyD||keys.ArrowRight)dir.add(right);if(keys.KeyA||keys.ArrowLeft)dir.sub(right);if(dir.lengthSq()>0){dir.normalize();const speed=(keys.ShiftLeft||keys.ShiftRight)?(stage==='homeReveal'?8.4:7.4):5.2;camera.position.addScaledVector(dir,speed*dt);walking+=dt*10}else walking*=.88;camera.position.y=1.68+Math.sin(walking)*.025*(dir.lengthSq()>0?1:0);
+ const sideLimit=stage==='forest'?22:stage==='backrooms'?7.3:stage==='photo'?5.2:stage==='home'?5.2:stage==='last999'?5:stage==='hospital'?5.9:4.7;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-sideLimit,sideLimit);
+ const minZ=stage==='hospital'?-10.2:-(stage==='backrooms'?68:stage==='chase'?48:stage==='forest'?54:stage==='feed'?30:stage==='photo'?23:stage==='home'?22:stage==='return'?46:stage==='last999'?20:40);
+ const maxZ=stage==='hospital'?9.4:(stage==='forest'?-2:-1);camera.position.z=THREE.MathUtils.clamp(camera.position.z,minZ,maxZ);}
+function updateEntity(dt){
+ if(!entity)return;const r=entity;const t=performance.now()*.001;
+ const backroomsWaiting=stage==='backrooms'&&backroomsWaitElapsed<3;
+ if(backroomsWaiting){
+  backroomsWaitElapsed=Math.min(3,backroomsWaitElapsed+dt);
+  const remaining=Math.ceil(3-backroomsWaitElapsed);
+  if(remaining!==backroomsWaitLastCountdown){backroomsWaitLastCountdown=remaining;$('objective').textContent=remaining>0?`СКРОМНИК НЕ ДВИГАЕТСЯ… ОН НАБЛЮДАЕТ. ${remaining} СЕКУНДЫ ДО ПОГОНИ.`:'ОН ЗАМЕТИЛ ТЕБЯ. ОН БЕЖИТ!';}
+  if(backroomsWaitElapsed>=3&&!backroomsRoarPlayed){
+   backroomsRoarPlayed=true;setFaceScream();originalScream();lastScream=t;showToast('СКРОМНИК СОРВАЛСЯ С МЕСТА! БЕГИ!',2300);shake=.48;
+  }
+ }
+ const chasing=(stage==='chase'||stage==='homeEscape'||(stage==='backrooms'&&!backroomsWaiting)||(stage==='return'&&!scp096Blinded));
+ const returnWaiting=stage==='return'&&performance.now()<returnGraceUntil;
+ if(stage==='homeReveal'){
+  // Four-second escape window: the creature slowly uncovers its face, rises and turns toward the player's current position.
+  homeRevealElapsed=Math.min(homeRevealDuration,homeRevealElapsed+dt);
+  const p=THREE.MathUtils.clamp(homeRevealElapsed/homeRevealDuration,0,1);
+  const smooth=v=>{v=THREE.MathUtils.clamp(v,0,1);return v*v*(3-2*v)};
+  const arms=smooth((p-.06)/.78),rise=smooth((p-.12)/.76),headLift=smooth(p/.56);
+  r.root.position.y=.55*(1-rise);
+  r.torso.rotation.x=THREE.MathUtils.lerp(-.58,-.08,rise);
+  r.neck.rotation.x=THREE.MathUtils.lerp(.22,0,headLift);
+  r.head.rotation.x=THREE.MathUtils.lerp(.32,-.025,headLift);
+  r.head.rotation.y=Math.sin(t*1.6)*.025;
+  r.leftShoulder.rotation.x=THREE.MathUtils.lerp(1.68,.16,arms);
+  r.rightShoulder.rotation.x=THREE.MathUtils.lerp(1.68,.16,arms);
+  r.leftShoulder.rotation.z=THREE.MathUtils.lerp(.58,.035,arms);
+  r.rightShoulder.rotation.z=THREE.MathUtils.lerp(-.58,-.035,arms);
+  r.leftFore.rotation.x=THREE.MathUtils.lerp(2.08,.12,arms);
+  r.rightFore.rotation.x=THREE.MathUtils.lerp(2.08,.12,arms);
+  r.leftHand.rotation.x=THREE.MathUtils.lerp(.35,0,arms);
+  r.rightHand.rotation.x=THREE.MathUtils.lerp(.35,0,arms);
+  r.leftHand.rotation.z=THREE.MathUtils.lerp(-.15,0,arms);
+  r.rightHand.rotation.z=THREE.MathUtils.lerp(.15,0,arms);
+  r.leftHip.rotation.x=THREE.MathUtils.lerp(1.12,.08,rise);
+  r.rightHip.rotation.x=THREE.MathUtils.lerp(1.12,.08,rise);
+  r.leftKnee.rotation.x=THREE.MathUtils.lerp(-.72,.04,rise);
+  r.rightKnee.rotation.x=THREE.MathUtils.lerp(-.72,.04,rise);
+  const targetYaw=Math.atan2(-(camera.position.x-r.root.position.x),-(camera.position.z-r.root.position.z));
+  const yawDelta=Math.atan2(Math.sin(targetYaw-homeRevealStartYaw),Math.cos(targetYaw-homeRevealStartYaw));
+  r.root.rotation.y=homeRevealStartYaw+yawDelta*smooth((p-.08)/.88);
+  $('progress').style.width=(p*100).toFixed(1)+'%';
+  const remaining=Math.ceil(homeRevealDuration-homeRevealElapsed);
+  if(remaining!==homeRevealLastCountdown){homeRevealLastCountdown=remaining;$('objective').textContent=remaining>0?`СКРОМНИК ПОВОРАЧИВАЕТСЯ… У ТЕБЯ ${remaining} СЕК. БЕГИ К ВЫХОДУ!`:'СКРОМНИК БРОСАЕТСЯ В ПОГОНЮ!';}
+  if(homeRevealElapsed>=homeRevealDuration&&stage==='homeReveal'){
+   r.sitting=false;stage='homeEscape';$('progress').style.width='0%';
+   setStageText('HOME · ПОГОНЯ','СКРОМНИК БЕЖИТ ЗА ТОБОЙ! ДОБЕРИСЬ ДО ДВЕРИ С НАДПИСЬЮ «ВЫХОД»!');
+   showToast('СКРОМНИК СОРВАЛСЯ С МЕСТА! БЕГИ!',2400);lastScream=performance.now()*.001;originalScream();
+  }
+ }else if(backroomsWaiting){
+  // During the pause he does not advance: only a slow breath, a slight head tilt,
+  // and a careful turn toward the player's current position.
+  const dx=camera.position.x-r.root.position.x,dz=camera.position.z-r.root.position.z;
+  const targetYaw=Math.atan2(-dx,-dz);const yawDiff=Math.atan2(Math.sin(targetYaw-r.root.rotation.y),Math.cos(targetYaw-r.root.rotation.y));
+  r.root.rotation.y+=yawDiff*Math.min(1,dt*1.35);
+  r.root.position.y=Math.sin(t*1.25)*.018;
+  r.torso.rotation.x=-.055+Math.sin(t*1.1)*.014;
+  r.torso.scale.y=1+Math.sin(t*1.45)*.008;
+  r.neck.rotation.x=.035+Math.sin(t*.8)*.055;
+  r.head.rotation.x=-.035+Math.sin(t*1.05)*.04;
+  r.head.rotation.y=Math.sin(t*.72)*.045;
+  r.leftShoulder.rotation.x=.12+Math.sin(t*.9)*.025;r.rightShoulder.rotation.x=.08+Math.sin(t*1.05+.6)*.025;
+  r.leftShoulder.rotation.z=.045+Math.sin(t*.7)*.012;r.rightShoulder.rotation.z=-.045-Math.sin(t*.85)*.012;
+  r.leftFore.rotation.x=.12+Math.sin(t*.8)*.02;r.rightFore.rotation.x=.09+Math.sin(t*.95+.7)*.02;
+  r.leftHand.rotation.z=Math.sin(t*.75)*.025;r.rightHand.rotation.z=-Math.sin(t*.8)*.025;
+ }else if(chasing&&!returnWaiting){
+  const dx=camera.position.x-r.root.position.x,dz=camera.position.z-r.root.position.z;
+  const distance=Math.hypot(dx,dz);
+  if(distance>1.55 && !(stage==='chase'&&chaseReveal>0)){
+   const dirX=dx/distance,dirZ=dz/distance;
+   // The creature continuously steers toward the player's current position instead of walking on a fixed rail.
+   const speed=stage==='return'?7.0:stage==='backrooms'?8.1:7.2;
+   r.root.position.x+=dirX*speed*dt;r.root.position.z+=dirZ*speed*dt;
+   r.root.rotation.y=Math.atan2(-dirX,-dirZ);
+  }
+  r.root.position.y=Math.abs(Math.sin(t*8))*.075;
+  r.torso.rotation.x=-.18+Math.sin(t*10)*.055;
+  r.head.rotation.x=-.05+Math.sin(t*6)*.08;r.head.rotation.y=Math.sin(t*3)*.10;
+  r.leftShoulder.rotation.x=.58+Math.sin(t*11)*.48;r.rightShoulder.rotation.x=.58+Math.sin(t*11+Math.PI)*.48;
+  r.leftShoulder.rotation.z=.22;r.rightShoulder.rotation.z=-.22;
+  r.leftFore.rotation.x=.35+Math.max(0,Math.sin(t*11))* .38;r.rightFore.rotation.x=.35+Math.max(0,Math.sin(t*11+Math.PI))*.38;
+  r.leftHip.rotation.x=Math.sin(t*11+Math.PI)*.52;r.rightHip.rotation.x=Math.sin(t*11)*.52;
+  r.leftKnee.rotation.x=Math.max(0,Math.sin(t*11))*.62;r.rightKnee.rotation.x=Math.max(0,Math.sin(t*11+Math.PI))*.62;
+  if(!(stage==='chase'&&chaseReveal>0)&&t-lastScream>5.5){lastScream=t;if(Math.random()>.35)originalScream();}
+ }else{
+  r.head.rotation.y=Math.sin(t*.7)*.12;
+  if(r.sitting){
+   r.head.rotation.x=.32+Math.sin(t*.9)*.035;
+   r.torso.rotation.x=-.58+Math.sin(t*.65)*.012;
+   r.leftShoulder.rotation.x=1.68+Math.sin(t*1.4)*.025;r.rightShoulder.rotation.x=1.68+Math.sin(t*1.4+.5)*.025;
+   r.leftFore.rotation.x=2.08+Math.sin(t*1.3)*.035;r.rightFore.rotation.x=2.08+Math.sin(t*1.3+.6)*.035;
+  }else{
+   r.head.rotation.x=Math.sin(t*.9)*.05;
+   r.leftShoulder.rotation.z=Math.sin(t*.8)*.035;r.rightShoulder.rotation.z=-Math.sin(t*.8)*.035;
+   r.leftShoulder.rotation.x=Math.sin(t*1.2)*.035;r.rightShoulder.rotation.x=-Math.sin(t*1.2)*.035;
+  }
+  if(stage==='home'||stage==='last999'){r.head.rotation.y=Math.sin(t*1.5)*.18;if(stage==='last999'){r.head.rotation.x=-.12+Math.sin(t*1.2)*.04;r.leftShoulder.rotation.z=.12;r.rightShoulder.rotation.z=-.12;}}
+ }
+ if(stage==='chase'&&Math.hypot(camera.position.x-r.root.position.x,camera.position.z-r.root.position.z)<1.9)jumpscare();
+ if(stage==='chase'&&camera.position.z<-39){stage='forest';buildForest();}
+ if((stage==='backrooms'||stage==='homeEscape')&&Math.hypot(camera.position.x-r.root.position.x,camera.position.z-r.root.position.z)<2.05)jumpscare();
+ if(stage==='backrooms'&&camera.position.z<-65)finishGame();
+ if(stage==='return'&&!scp096Blinded&&Math.hypot(camera.position.x-r.root.position.x,camera.position.z-r.root.position.z)<2.0)jumpscare();
+}
+function animate(){
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ if(started&&!dead){
+  if(stage==='intro'){updateIntroCutscene(dt);}
+  else {
+   // Keyboard movement must keep working after hospital/home transitions even if pointer lock was released.
+   if(stage!=='end'&&stage!=='photoReaction'&&stage!=='homeExit'&&!(stage==='chase'&&chaseReveal>0)&&(stage!=='hospital'||hospitalPhase==='standing'))move(dt);
+  }
+  if(stage==='hospital')updateHospital(dt);
+  if(stage==='chase'&&chaseReveal>0){
+   chaseRevealElapsed+=dt;
+   const smooth=t=>{t=THREE.MathUtils.clamp(t,0,1);return t*t*(3-2*t)};
+   let a;
+   if(chaseRevealElapsed<.72)a=Math.PI*smooth(chaseRevealElapsed/.72);
+   else if(chaseRevealElapsed<1.78)a=Math.PI;
+   else a=Math.PI+Math.PI*smooth((chaseRevealElapsed-1.78)/1.12);
+   yaw=a;camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);
+   if(entity){
+    const appear=smooth((chaseRevealElapsed-.38)/.88);
+    entity.root.visible=chaseRevealElapsed>.38;
+    entity.root.scale.setScalar(1.16*Math.max(.025,appear));
+    // A slow step out of the darkness while the player looks over their shoulder.
+    if(chaseRevealElapsed>.95&&chaseRevealElapsed<2.2)entity.root.position.z=29-(chaseRevealElapsed-.95)*1.15;
+    if(chaseRevealElapsed>.98&&!chaseRevealScreamPlayed){
+     chaseRevealScreamPlayed=true;setFaceScream();lastScream=performance.now()*.001;
+    }
+   }
+   chaseReveal=Math.max(0,3.05-chaseRevealElapsed);
+   if(chaseReveal===0){yaw=0;camera.rotation.set(pitch,0,0);}
+  }
+  updateEntity(dt);updateGoo(dt);uvCheck();updateHeldFlashlight();currentPrompt();
+  if((stage==='homeReveal'||stage==='homeEscape')&&camera.position.z<-27&&!homeExitStarted)triggerHomeExit();
+  if(stage==='chase'&&entity){const gap=Math.hypot(camera.position.x-entity.root.position.x,camera.position.z-entity.root.position.z);$('progress').style.width=Math.min(100,(1-gap/26)*100)+'%';}
+  else if(stage==='backrooms')$('progress').style.width=Math.min(100,(-camera.position.z/65)*100)+'%';
+  if(heartbeat){hbClock+=dt;if(hbClock>1.0){heartbeatSound();hbClock=0;}}
+  if(shake>0){shake=Math.max(0,shake-dt);camera.position.x+=(Math.random()-.5)*shake*.05;camera.position.y+=(Math.random()-.5)*shake*.05;}
+  updateToast();
+ }
+ renderer.render(scene,camera);
+}
+
+$('start').addEventListener('click',()=>{startAudio();startIntro()});$('story-next').addEventListener('click',()=>{skipIntro()});$('intro-skip').addEventListener('click',skipIntro);$('again').addEventListener('click',()=>{location.reload()});renderer.domElement.addEventListener('click',()=>{if(started&&!locked&&stage!=='intro')renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement});document.addEventListener('mousemove',e=>{if(!locked||!started||stage==='photoReaction'||(stage==='chase'&&chaseReveal>0))return;yaw-=e.movementX*.0022;pitch-=e.movementY*.0019;pitch=THREE.MathUtils.clamp(pitch,-1.25,1.25);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch});document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat)interact();if(e.code==='KeyU'&&!e.repeat)toggleUV();if(e.code==='KeyP'&&!e.repeat&&stage==='photo'){e.preventDefault();takePhoto()}if(e.code==='Escape'&&stage==='intro')skipIntro();});document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+// Load a Russian voice list on supported browsers.
+if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>{};
+// Initial static room preview behind the title screen.
+ambient(0xaab9c5,.55);corridor({length:34,width:9,wallColor:0x4a545b,floorColor:0x394249,ceilingColor:0x303a41});entity=buildSCP({x:0,z:-8,sitting:true,scale:1.08});positionPlayer(0,8,-8);setStageText('NIGHT SHIFT · 00:47','Новая смена. Новая база.');
+animate();
+</script>
+</body>
+</html>
