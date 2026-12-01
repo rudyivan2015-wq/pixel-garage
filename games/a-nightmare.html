@@ -58,7 +58,6 @@
   <button id="mobile-use" type="button">E<br>ДЕЙСТВИЕ</button>
   <button id="mobile-uv" type="button">U<br>УФ</button>
   <button id="mobile-photo" type="button">P<br>ФОТО</button>
-  <button id="mobile-light" type="button">СВЕТ</button>
  </div>
  <div id="mobile-tip">Левый круг — ходьба · Правая часть экрана — обзор</div>
 </div>
@@ -851,6 +850,8 @@ $('start').addEventListener('click',()=>{startAudio();startIntro()});$('story-ne
  if(!root||!stick||!knob)return;
  const coarse=window.matchMedia('(pointer:coarse)').matches||innerWidth<700;
  if(!coarse)return;
+ root.style.display='none';
+ $('start').addEventListener('click',()=>{root.style.display='block'});
  let stickId=null,lookId=null,lastX=0,lastY=0;
  const setKey=(code,on)=>{keys[code]=!!on};
  function resetStick(){stickId=null;setKey('KeyW',false);setKey('KeyS',false);setKey('KeyA',false);setKey('KeyD',false);knob.style.transform='translate(0px,0px)'}
@@ -863,7 +864,6 @@ $('start').addEventListener('click',()=>{startAudio();startIntro()});$('story-ne
  document.getElementById('mobile-use')?.addEventListener('click',()=>interact());
  document.getElementById('mobile-uv')?.addEventListener('click',()=>toggleUV());
  document.getElementById('mobile-photo')?.addEventListener('click',()=>{if(stage==='photo')takePhoto()});
- document.getElementById('mobile-light')?.addEventListener('click',()=>{flashlight=!flashlight;updateFlashlight?.()});
  renderer.domElement.style.touchAction='none';
  renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>innerWidth*.38){lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}});
  renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookId||!started||stage==='photoReaction'||(stage==='chase'&&chaseReveal>0))return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch-dy*.005,-1.25,1.25);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch});
