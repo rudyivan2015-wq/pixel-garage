@@ -888,7 +888,7 @@ function mpUpdateReadyUi(){
 function mpShowParty(title,info='Ожидаем второго игрока…'){$('mp-party').classList.remove('mp-hidden');$('mp-party-status').textContent=title;$('mp-party-info').textContent=info;mpUpdateReadyUi();}
 function mpStopReadyPing(){if(mpReadyPingTimer){clearInterval(mpReadyPingTimer);mpReadyPingTimer=null;}}
 function mpSendReadySignal(){
- if(!mpChannel||!mpRoomSubscribed||!mpLocalReady||mpOtherReady||mpGameStarting)return;
+ if(!mpChannel||!mpRoomSubscribed||!mpLocalReady||mpGameStarting)return;
  mpChannel.send({type:'broadcast',event:'ready',payload:{user_id:mpUser?.id,nickname:mpProfile?.nickname||'Игрок'}})
   .catch(e=>mpStatus('Не удалось отправить готовность: '+mpErrorText(e),true));
 }
