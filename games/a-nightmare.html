@@ -830,7 +830,8 @@ const MP_SUPABASE_URL = 'https://kvxmlbqrhlxfnyufhgkw.supabase.co';
 const MP_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_E-V6KxkUtt50wM38rupITw_Fw4JQWEY';
 let mpClient=null,mpUser=null,mpProfile=null,mpChannel=null,mpRoomId=null,mpIsHost=false,mpRoomSubscribed=false;
 let mpRemote=null,mpRemoteRoot=null,mpLastSend=0,mpPollTimer=null,mpPendingRoomTimer=null,mpLastRemoteAt=0;
-let mpSocialBusy=false,mpStartReceived=false;
+let mpSocialBusy=false;
+let mpLocalReady=false,mpOtherReady=false,mpGameStarting=false,mpReadyPingTimer=null;
 const mpConfigured=()=>MP_SUPABASE_URL.startsWith('https://')&&!MP_SUPABASE_URL.includes('PASTE_')&&MP_SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_');
 function mpStatus(message,error=false){const el=$('mp-status-line');if(el){el.textContent=message;el.style.color=error?'#ff9da4':'#9ed8e8';}}
 function mpNotice(message,error=false){const el=$('mp-account-status');if(el){el.textContent=message;el.classList.toggle('error',!!error);}}
@@ -874,22 +875,84 @@ async function mpSearchPlayer(){if(!mpProfile)return;const nick=$('mp-search-nic
 async function mpSendFriendRequest(nickname){try{await mpRpc('send_friend_request',{p_nickname:nickname});mpStatus('Заявка отправлена игроку @'+nickname);$('mp-search-result').innerHTML='<div class="mp-status">Заявка отправлена. Ждём ответа.</div>';}catch(e){mpStatus(mpErrorText(e),true);}}
 async function mpAcceptFriend(id){try{await mpRpc('respond_friend_request',{p_request_id:id,p_accept:true});mpStatus('Вы теперь друзья!');await mpRefreshSocial();}catch(e){mpStatus(mpErrorText(e),true);}}
 async function mpCreateInvite(nickname){if(!mpProfile)return;try{const res=await mpRpc('send_game_invite',{p_nickname:nickname});mpRoomId=res.room_id;mpIsHost=true;mpShowParty('Приглашение отправлено @'+nickname+'. Ждём принятия…');mpStartRoomPolling();mpStatus('Приглашение отправлено.');}catch(e){mpStatus(mpErrorText(e),true);}}
-function mpShowParty(title,info='Ожидаем второго игрока…'){$('mp-party').classList.remove('mp-hidden');$('mp-party-status').textContent=title;$('mp-party-info').textContent=info;$('mp-start-together').disabled=true;}
+function mpUpdateReadyUi(){
+ const btn=$('mp-start-together');
+ btn.disabled=!mpRoomSubscribed||mpLocalReady||mpGameStarting;
+ btn.textContent=mpGameStarting?'ЗАПУСК…':(mpLocalReady?'ГОТОВ — ЖДЁМ ДРУГА':'НАЧАТЬ ВМЕСТЕ');
+ if(mpGameStarting){$('mp-party-info').textContent='Оба игрока готовы. Запускаем совместное прохождение…';}
+ else if(mpLocalReady&&mpOtherReady){$('mp-party-info').textContent='Оба игрока готовы. Запускаем игру…';}
+ else if(mpLocalReady){$('mp-party-info').textContent='Ты готов! Ждём, пока друг нажмёт «НАЧАТЬ ВМЕСТЕ».';}
+ else if(mpOtherReady){$('mp-party-info').textContent='Друг уже готов. Нажми «НАЧАТЬ ВМЕСТЕ», чтобы начать.';}
+ else if(mpRoomSubscribed){$('mp-party-info').textContent='Оба игрока подключены. Каждый нажимает «НАЧАТЬ ВМЕСТЕ», когда будет готов.';}
+}
+function mpShowParty(title,info='Ожидаем второго игрока…'){$('mp-party').classList.remove('mp-hidden');$('mp-party-status').textContent=title;$('mp-party-info').textContent=info;mpUpdateReadyUi();}
+function mpStopReadyPing(){if(mpReadyPingTimer){clearInterval(mpReadyPingTimer);mpReadyPingTimer=null;}}
+function mpSendReadySignal(){
+ if(!mpChannel||!mpRoomSubscribed||!mpLocalReady||mpOtherReady||mpGameStarting)return;
+ mpChannel.send({type:'broadcast',event:'ready',payload:{user_id:mpUser?.id,nickname:mpProfile?.nickname||'Игрок'}})
+  .catch(e=>mpStatus('Не удалось отправить готовность: '+mpErrorText(e),true));
+}
+function mpLaunchTogether(){
+ if(mpGameStarting||!mpLocalReady||!mpOtherReady||!mpRoomSubscribed)return;
+ mpGameStarting=true;mpStopReadyPing();mpUpdateReadyUi();mpStatus('Оба игрока готовы. Начинаем!');
+ if(mpChannel)mpChannel.send({type:'broadcast',event:'start',payload:{by:mpProfile?.nickname||'Игрок'}}).catch(()=>{});
+ $('mp-overlay').classList.add('hide');
+ if(!started){startAudio();startIntro();}
+}
 function mpStartRoomPolling(){if(mpPendingRoomTimer)clearInterval(mpPendingRoomTimer);mpPendingRoomTimer=setInterval(async()=>{if(!mpRoomId||!mpIsHost)return;try{const st=await mpRpc('get_room_status',{p_room_id:mpRoomId});if(st.status==='active'){clearInterval(mpPendingRoomTimer);mpPendingRoomTimer=null;await mpJoinRoom(mpRoomId,true);}else if(st.status==='closed'){clearInterval(mpPendingRoomTimer);mpPendingRoomTimer=null;mpShowParty('Приглашение отклонено','Попробуй пригласить друга позже.');}}catch(e){mpStatus(mpErrorText(e),true);}},2200);}
 async function mpAcceptGameInvite(id,accept){try{const res=await mpRpc('respond_game_invite',{p_invite_id:id,p_accept:accept});await mpRefreshSocial();if(accept){mpRoomId=res.room_id;mpIsHost=false;await mpJoinRoom(mpRoomId,false);}}catch(e){mpStatus(mpErrorText(e),true);}}
 function mpMakeRemoteAvatar(nickname){if(mpRemoteRoot){scene.remove(mpRemoteRoot);mpRemoteRoot=null;}const g=new THREE.Group();const bodyMat=mat(0x9db5c2,.72),coatMat=mat(0x253d4a,.82),skinMat=mat(0xc9a18b,.8),darkMat=mat(0x111820);
  const torso=box(g,0,1.05,0,.42,.7,.25,coatMat);sphere(g,0,1.62,0,.19,.22,.18,skinMat);sphere(g,-.055,1.64,.16,.025,.025,.018,darkMat);sphere(g,.055,1.64,.16,.025,.025,.018,darkMat);
  const legs=[];for(const x of [-.12,.12]){const leg=box(g,x,.48,0,.13,.55,.15,bodyMat);legs.push(leg);}for(const x of [-.28,.28])box(g,x,1.06,0,.12,.58,.13,bodyMat);
  const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=128;const ctx=labelCanvas.getContext('2d');ctx.fillStyle='rgba(4,8,12,.82)';ctx.fillRect(0,8,512,112);ctx.strokeStyle='#9dcbd8';ctx.lineWidth=5;ctx.strokeRect(4,10,504,108);ctx.fillStyle='#f0f7fa';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(nickname).slice(0,18),256,65);const tex=new THREE.CanvasTexture(labelCanvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sprite.position.set(0,2.2,0);sprite.scale.set(2.4,.6,1);g.add(sprite);g.userData.legs=legs;scene.add(g);mpRemoteRoot=g;return g;}
-async function mpJoinRoom(roomId,isHost){if(!mpClient||!mpUser)throw new Error('Сначала создай профиль.');if(mpChannel){try{await mpClient.removeChannel(mpChannel);}catch{}mpChannel=null;}mpRoomId=roomId;mpIsHost=isHost;mpRoomSubscribed=false;mpRemote=null;if(mpRemoteRoot){scene.remove(mpRemoteRoot);mpRemoteRoot=null;}mpShowParty('Комната подключается…','Подключаем синхронизацию игроков.');const channelName='a-nightmare:'+roomId;
+async function mpJoinRoom(roomId,isHost){
+ if(!mpClient||!mpUser)throw new Error('Сначала создай профиль.');
+ mpStopReadyPing();mpLocalReady=false;mpOtherReady=false;mpGameStarting=false;
+ if(mpChannel){try{await mpClient.removeChannel(mpChannel);}catch{}mpChannel=null;}
+ mpRoomId=roomId;mpIsHost=isHost;mpRoomSubscribed=false;mpRemote=null;
+ if(mpRemoteRoot){scene.remove(mpRemoteRoot);mpRemoteRoot=null;}
+ mpShowParty('Комната подключается…','Подключаем синхронизацию игроков.');
+ const channelName='a-nightmare:'+roomId;
  mpChannel=mpClient.channel(channelName,{config:{private:true,broadcast:{ack:false,self:false}}});
- mpChannel.on('broadcast',{event:'player'},({payload})=>{if(!payload||payload.user_id===mpUser.id)return;mpRemote={...payload,receivedAt:performance.now()};mpLastRemoteAt=performance.now();if(!mpRemoteRoot)mpMakeRemoteAvatar(payload.nickname||'Игрок');});
- mpChannel.on('broadcast',{event:'start'},()=>{if(!started){startAudio();$('mp-overlay').classList.add('hide');startIntro();}});
- mpChannel.on('broadcast',{event:'leave'},()=>{mpRemote=null;if(mpRemoteRoot){scene.remove(mpRemoteRoot);mpRemoteRoot=null;}mpShowParty('Друг вышел из комнаты','Можешь пригласить его снова.');});
- mpChannel.subscribe(async status=>{if(status==='SUBSCRIBED'){mpRoomSubscribed=true;$('mp-start-together').disabled=false;mpShowParty('Вы в одной комнате','Оба игрока подключены. Нажмите «Начать вместе».');mpStatus('Мультиплеер подключён.');}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){mpRoomSubscribed=false;mpNotice('Не удалось войти в комнату. Проверь Realtime и SQL-политики Supabase.',true);}});
+ mpChannel.on('broadcast',{event:'player'},({payload})=>{
+  if(!payload||payload.user_id===mpUser.id)return;
+  mpRemote={...payload,receivedAt:performance.now()};mpLastRemoteAt=performance.now();
+  if(!mpRemoteRoot)mpMakeRemoteAvatar(payload.nickname||'Игрок');
+ });
+ mpChannel.on('broadcast',{event:'ready'},({payload})=>{
+  if(!payload||payload.user_id===mpUser.id)return;
+  mpOtherReady=true;mpStopReadyPing();mpUpdateReadyUi();
+  if(mpLocalReady)mpLaunchTogether();
+ });
+ mpChannel.on('broadcast',{event:'start'},()=>{
+  if(!started&&mpLocalReady&&mpOtherReady){startAudio();$('mp-overlay').classList.add('hide');startIntro();}
+ });
+ mpChannel.on('broadcast',{event:'leave'},()=>{
+  mpRemote=null;mpOtherReady=false;mpLocalReady=false;mpStopReadyPing();
+  if(mpRemoteRoot){scene.remove(mpRemoteRoot);mpRemoteRoot=null;}
+  mpShowParty('Друг вышел из комнаты','Друг вышел. Когда он вернётся, оба сможете снова нажать «НАЧАТЬ ВМЕСТЕ».');
+ });
+ mpChannel.subscribe(async status=>{
+  if(status==='SUBSCRIBED'){
+   mpRoomSubscribed=true;mpUpdateReadyUi();
+   mpShowParty('Вы в одной комнате','Оба игрока подключены. Каждый нажимает «НАЧАТЬ ВМЕСТЕ», когда будет готов.');
+   mpStatus('Мультиплеер подключён.');
+  }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+   mpRoomSubscribed=false;mpStopReadyPing();mpLocalReady=false;mpOtherReady=false;mpUpdateReadyUi();
+   mpNotice('Не удалось войти в комнату. Проверь Realtime и SQL-политики Supabase.',true);
+  }
+ });
 }
-async function mpStartTogether(){if(!mpChannel||!mpRoomSubscribed){mpStatus('Комната ещё подключается.',true);return;}try{await mpChannel.send({type:'broadcast',event:'start',payload:{by:mpProfile.nickname}});$('mp-overlay').classList.add('hide');if(!started){startAudio();startIntro();}}catch(e){mpStatus('Не удалось начать совместную игру: '+mpErrorText(e),true);}}
-async function mpLeaveRoom(){if(mpPendingRoomTimer)clearInterval(mpPendingRoomTimer);mpPendingRoomTimer=null;if(mpChannel){try{await mpChannel.send({type:'broadcast',event:'leave',payload:{user_id:mpUser?.id}});await mpClient.removeChannel(mpChannel);}catch{}mpChannel=null;}mpRoomId=null;mpRoomSubscribed=false;mpRemote=null;if(mpRemoteRoot){scene.remove(mpRemoteRoot);mpRemoteRoot=null;}$('mp-party').classList.add('mp-hidden');mpStatus('Ты вышел из комнаты.');}
+async function mpStartTogether(){
+ if(!mpChannel||!mpRoomSubscribed){mpStatus('Комната ещё подключается.',true);return;}
+ if(mpGameStarting||mpLocalReady)return;
+ mpLocalReady=true;mpUpdateReadyUi();mpStatus('Ты готов. Ждём готовность друга…');
+ mpSendReadySignal();
+ mpStopReadyPing();
+ if(!mpOtherReady)mpReadyPingTimer=setInterval(mpSendReadySignal,900);
+ if(mpOtherReady)mpLaunchTogether();
+}
+async function mpLeaveRoom(){if(mpPendingRoomTimer)clearInterval(mpPendingRoomTimer);mpPendingRoomTimer=null;mpStopReadyPing();mpLocalReady=false;mpOtherReady=false;mpGameStarting=false;if(mpChannel){try{await mpChannel.send({type:'broadcast',event:'leave',payload:{user_id:mpUser?.id}});await mpClient.removeChannel(mpChannel);}catch{}mpChannel=null;}mpRoomId=null;mpRoomSubscribed=false;mpRemote=null;if(mpRemoteRoot){scene.remove(mpRemoteRoot);mpRemoteRoot=null;}$('mp-party').classList.add('mp-hidden');mpStatus('Ты вышел из комнаты.');}
 function mpSyncFrame(){if(!mpChannel||!mpRoomSubscribed||!started)return;const now=performance.now();if(now-mpLastSend<100)return;mpLastSend=now;const payload={user_id:mpUser?.id,nickname:mpProfile?.nickname||'Игрок',x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw,stage,walking:walking>0.08};mpChannel.send({type:'broadcast',event:'player',payload}).catch(()=>{});
  if(mpRemoteRoot&&mpRemote){const sameStage=mpRemote.stage===stage&&stage!=='intro'&&stage!=='photoReaction';mpRemoteRoot.visible=sameStage&&now-mpLastRemoteAt<6500;if(sameStage){const a=Math.min(1,.22);mpRemoteRoot.position.lerp(new THREE.Vector3(Number(mpRemote.x)||0,0,Number(mpRemote.z)||0),a);mpRemoteRoot.rotation.y=Number(mpRemote.yaw)||0;mpRemoteRoot.position.y=0;const legs=mpRemoteRoot.userData.legs||[];legs.forEach((leg,i)=>{leg.rotation.x=mpRemote.walking?Math.sin(now*.012+i*Math.PI)*.45:0;});}}
  else if(mpRemoteRoot)mpRemoteRoot.visible=false;
